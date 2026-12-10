@@ -462,6 +462,58 @@ const iconPaths: Record<string, React.ReactNode> = {
       <circle cx="17.4" cy="6.6" r="0.6" fill="currentColor" stroke="none" />
     </>
   ),
+  warn: (
+    <>
+      <path d="M12 3.5 21.5 20h-19L12 3.5z" strokeLinejoin="round" />
+      <path d="M12 9.5v4.5" strokeLinecap="round" />
+      <path d="M12 17v.01" strokeLinecap="round" />
+    </>
+  ),
+  bank: (
+    <>
+      <path d="M3 9.5 12 3l9 6.5" strokeLinejoin="round" />
+      <path d="M4 21V10.5M20 21V10.5M8.5 21v-7.5M15.5 21v-7.5M2.5 21h19" strokeLinecap="round" />
+    </>
+  ),
+  file: (
+    <>
+      <path d="M6 2.5h8.5L20 8v13.5H6z" strokeLinejoin="round" />
+      <path d="M14.5 2.5V8H20M9 13h8M9 17h5" strokeLinecap="round" />
+    </>
+  ),
+  x: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m9 9 6 6M15 9l-6 6" strokeLinecap="round" />
+    </>
+  ),
+  check: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m8.5 12.5 2.4 2.4 4.8-5.8" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7.5V12l3 2.5" strokeLinecap="round" />
+    </>
+  ),
+  trending: (
+    <>
+      <path d="m3 17 6-6 4 4 8-8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M15 7h6v6" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  calc: (
+    <>
+      <rect x="5" y="2.5" width="14" height="19" rx="2" />
+      <path
+        d="M9 6.5h6M9 11h.01M12 11h.01M15 11h.01M9 14.5h.01M12 14.5h.01M15 14.5h.01M9 18h6"
+        strokeLinecap="round"
+      />
+    </>
+  ),
 };
 
 function Icon({ name, className = "" }: { name: string; className?: string }) {
@@ -1531,7 +1583,7 @@ function GrcCalculator() {
         </label>
       </div>
       <div className="grc-calc-modules">
-        <span className="grc-field-label">Selected Product Modules</span>
+        <span className="grc-field-label">Product modules</span>
         <div className="grc-mods">
           <label className="grc-mod">
             <input
@@ -1590,68 +1642,66 @@ function GrcCalculator() {
 }
 
 function SaccoGrcPage() {
-  const regulatory = [
+  const failures = [
     {
-      icon: "🏛️",
+      num: "KSh 3.7B",
+      title: "Audit signature forgery",
+      text: "Forged auditor signatures masked losses for years.",
+    },
+    {
+      num: "KSh 798M",
+      title: "Profit overstatement",
+      text: "Falsified returns funded executive bonuses and dividends.",
+    },
+    {
+      num: "KSh 2.7B",
+      title: "Irregular siphoning",
+      text: "Unapproved disbursements drained the Central Finance Fund.",
+    },
+  ];
+  const mandates = [
+    {
+      icon: "bank",
       title: "SASRA ICT Directives",
       color: "c-azure",
       items: [
-        [
-          "10% Bank Guarantee:",
-          "Fintech vendors managing paybill floats must issue guarantees against loss.",
-        ],
-        [
-          "Personal Officer Liability:",
-          "SACCO officers face individual liability for non-compliant vendor contracts.",
-        ],
-        [
-          "24/7 Threat Monitoring:",
-          "Mandated monitoring during long holidays and late-night windows.",
-        ],
+        "10% bank guarantee on paybill float vendors",
+        "Personal officer liability for vendor contracts",
+        "24/7 threat monitoring — holidays included",
       ],
     },
     {
-      icon: "📊",
+      icon: "file",
       title: "FRC goAML Mandates",
       color: "c-blue",
       items: [
-        [
-          "XML Schema v5.0.2:",
-          "Strict 6-level node nesting (Report, Transaction, Party, Account, ID, Address).",
-        ],
-        ["CTR Threshold:", "Mandatory reporting for transactions ≥ USD 15,000."],
-        [
-          "Strict STR Timeline:",
-          "Mandatory filing within 2 days of suspicion; zero tolerance for formatting errors.",
-        ],
+        "XML schema v5.0.2 — 6-level node nesting",
+        "CTR reporting for transactions ≥ USD 15,000",
+        "STR filing within 2 days of suspicion",
       ],
     },
     {
-      icon: "⚖️",
+      icon: "shield",
       title: "Privacy & Consumer Protection",
       color: "c-emerald",
       items: [
-        [
-          "ODPC Statutory Fines:",
-          "Fines up to KSh 5M for unauthorized data access or ungranted consent.",
-        ],
-        [
-          "Algorithmic Accountability:",
-          "FSPs must audit AI credit decision tools for bias before deployment.",
-        ],
-        [
-          "Reversal Burden:",
-          "Institutions bear the legal burden to facilitate swift reversal of mistaken transactions.",
-        ],
+        "ODPC statutory fines up to KSh 5M",
+        "AI credit-decision bias audits before deployment",
+        "Legal burden to reverse mistaken transactions",
       ],
     },
   ];
-  const pipeline = [
-    ["1. Raw Transaction", "Ingestion from CBS & Paybill float accounts"],
-    ["2. Cygnus Rules", "Flags USD 15K CTR or behavioral anomalies"],
-    ["3. Entity Sanitization", "Strips hyphens, formats national IDs to 7/8 digits"],
-    ["4. XML Nesting", "Builds 6-tier UNODC v5.0.2 compliant tree"],
-    ["5. FRC Gateway", "Direct upload without schema rejections"],
+  const flow = [
+    ["Ingest", "CBS & paybill stream capture"],
+    ["Detect", "USD 15K CTR & anomaly rules"],
+    ["Sanitize", "ID & entity formatting"],
+    ["Build", "UNODC v5.0.2 XML tree"],
+    ["File", "Direct to FRC gateway"],
+  ];
+  const taifa = [
+    ["Manual paper-based KYC verification", "OCR/ICR ingestion mapped to member CBS profiles"],
+    ["Disjointed data across 18 branches & FOSA", "Central relational integrity for goAML filing"],
+    ["Vulnerable to insider overrides", "Immutable cryptographic audit ledger"],
   ];
   return (
     <main className="grc-main">
@@ -1661,47 +1711,47 @@ function SaccoGrcPage() {
             Enterprise &amp; SMEs · Kenya Financial Sector Intelligence
           </span>
           <h1>
-            Navigating digitization, risk &amp; <em>GRC transformation</em> in Kenyan SACCOs.
+            GRC intelligence for <em>Kenyan SACCOs.</em>
           </h1>
         </Reveal>
         <Reveal delay={120}>
           <p>
-            As SACCOs expand digital channels, regulatory mandates from SASRA, FRC and ODPC require
-            bank-grade governance, immutable surveillance and automated compliance engines.
+            Bank-grade governance, automated compliance and continuous surveillance — engineered for
+            SASRA, FRC and ODPC mandates.
           </p>
         </Reveal>
       </section>
 
       <nav className="grc-nav" aria-label="SACCO GRC page sections">
         <a href="#grc-overview">Overview</a>
-        <a href="#grc-kussco">KUSSCO Crisis</a>
-        <a href="#grc-regulatory">Regulation</a>
+        <a href="#grc-kussco">The Crisis</a>
+        <a href="#grc-regulatory">Mandates</a>
         <a href="#grc-revenue">Partner Model</a>
-        <a href="#grc-taifa">Taifa Case</a>
-        <a href="#grc-compare">Cygnus vs IPRS</a>
+        <a href="#grc-taifa">Taifa</a>
+        <a href="#grc-compare">The Edge</a>
       </nav>
 
       <section className="grc-kpis" id="grc-overview">
         <div className="grc-container grc-stats">
           <div className="grc-stat">
-            <small>Regulated Sector Assets</small>
+            <small>Regulated sector assets</small>
             <b className="c-azure">KSh 1.21T</b>
-            <span>SASRA Regulated DT-SACCOs</span>
+            <span>SASRA-regulated DT-SACCOs</span>
           </div>
           <div className="grc-stat">
-            <small>Total Member Deposits</small>
+            <small>Member deposits</small>
             <b className="c-blue">KSh 832.7B</b>
-            <span>FOSA &amp; Digital Accounts</span>
+            <span>FOSA &amp; digital accounts</span>
           </div>
           <div className="grc-stat">
-            <small>KUSSCO Fraud Loss</small>
+            <small>KUSSCO fraud loss</small>
             <b className="c-rose">KSh 13.3B</b>
-            <span>Systemic Audit Failure</span>
+            <span>Systemic audit failure</span>
           </div>
           <div className="grc-stat">
-            <small>goAML STR Prep Time</small>
+            <small>STR prep time</small>
             <b className="c-emerald">-97%</b>
-            <span>Via Cygnus Automation</span>
+            <span>Via Cygnus automation</span>
           </div>
         </div>
       </section>
@@ -1709,12 +1759,14 @@ function SaccoGrcPage() {
       <section className="grc-section" id="grc-kussco">
         <div className="grc-container">
           <Reveal>
-            <div className="grc-heading rose">
-              <h2>Systemic Failure &amp; Systemic Lessons: The KUSSCO Crisis</h2>
+            <div className="grc-sec">
+              <span className="eyebrow light">01 — The crisis</span>
+              <h2>
+                What <em>KSh 13.3B</em> of governance failure looks like.
+              </h2>
               <p>
-                The loss of KSh 13.3 Billion at the Kenya Union of Savings and Credit Co-operatives
-                highlights how manual governance, forged signatures, and legacy spreadsheet controls
-                fail in modern cooperative finance.
+                Manual controls, forged signatures and spreadsheet audits — the KUSSCO collapse is
+                the sector's clearest warning.
               </p>
             </div>
           </Reveal>
@@ -1722,13 +1774,12 @@ function SaccoGrcPage() {
             <Reveal delay={100}>
               <div className="grc-card">
                 <h3 className="c-rose">
-                  <span aria-hidden="true">⚠️</span> Contagion Impact on Institutional SACCO
-                  Liquidity
+                  <Icon name="trending" className="grc-h3-ico" /> Contagion: affiliate write-off
+                  exposure
                 </h3>
                 <p>
-                  When KUSSCO collapsed with KSh 17.7B in liabilities against KSh 5.2B in real
-                  assets, affiliate SACCOs holding liquidity deposits were forced to absorb severe
-                  capital write-offs, reducing dividend yields nationwide.
+                  KUSSCO's collapse forced affiliate SACCOs to absorb severe capital write-offs
+                  nationwide.
                 </p>
                 <div className="chart-box">
                   <ChartCanvas config={kusscoChart} />
@@ -1737,38 +1788,22 @@ function SaccoGrcPage() {
             </Reveal>
             <Reveal delay={150}>
               <div className="grc-card">
-                <h3 className="c-azure">
-                  <span aria-hidden="true">🔍</span> Breakdown of KUSSCO Operational Failures
+                <h3 className="c-rose">
+                  <Icon name="warn" className="grc-h3-ico" /> Anatomy of the failure
                 </h3>
-                <div className="grc-mini">
-                  <div className="grc-mini-head">
-                    <strong>Audit Signature Forgery</strong>
-                    <b className="c-rose">KSh 3.7B Masked</b>
-                  </div>
-                  <p>
-                    Executive leadership utilized forged signatures of deceased external auditors
-                    over multiple years to validate false financial returns.
-                  </p>
-                </div>
-                <div className="grc-mini">
-                  <div className="grc-mini-head">
-                    <strong>Profit Overstatement</strong>
-                    <b className="c-amber">KSh 798M Overstated</b>
-                  </div>
-                  <p>
-                    Falsified accounting entries created artificial net income to justify improper
-                    executive bonus payouts and dividend distributions.
-                  </p>
-                </div>
-                <div className="grc-mini">
-                  <div className="grc-mini-head">
-                    <strong>Irregular Siphoning</strong>
-                    <b className="c-rose">KSh 2.7B Commissions</b>
-                  </div>
-                  <p>
-                    Unapproved internal loan disbursements and fraudulent transaction fees siphoned
-                    liquidity directly out of the Central Finance Fund.
-                  </p>
+                <div className="grc-fail">
+                  {failures.map((f) => (
+                    <div className="grc-fail-row" key={f.title}>
+                      <span className="grc-fail-icon">
+                        <Icon name="warn" />
+                      </span>
+                      <div className="grc-fail-body">
+                        <b>{f.num}</b>
+                        <strong>{f.title}</strong>
+                        <span>{f.text}</span>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </Reveal>
@@ -1779,44 +1814,43 @@ function SaccoGrcPage() {
       <section className="grc-section" id="grc-regulatory">
         <div className="grc-container">
           <Reveal>
-            <div className="grc-heading">
-              <h2>The Regulatory Net: SASRA, FRC &amp; Consumer Protection</h2>
-              <p>
-                Regulators have introduced strict technological mandates targeting paybill float
-                risk, data privacy violations, and automated goAML XML compliance.
-              </p>
+            <div className="grc-sec">
+              <span className="eyebrow light">02 — The mandates</span>
+              <h2>
+                Three regulators. <em>One compliance engine.</em>
+              </h2>
+              <p>SASRA, FRC and ODPC now mandate technology-grade controls — not paperwork.</p>
             </div>
           </Reveal>
           <div className="grc-grid-3">
-            {regulatory.map((r) => (
-              <Reveal key={r.title} delay={100}>
+            {mandates.map((m) => (
+              <Reveal key={m.title} delay={100}>
                 <div className="grc-card">
-                  <h3 className={r.color}>
-                    <span aria-hidden="true">{r.icon}</span> {r.title}
-                  </h3>
-                  <ul className="grc-list">
-                    {r.items.map(([lead, text]) => (
-                      <li key={lead}>
-                        <span>
-                          <strong>{lead}</strong> {text}
-                        </span>
-                      </li>
+                  <span className="grc-card-ico">
+                    <Icon name={m.icon} />
+                  </span>
+                  <h3 className={m.color}>{m.title}</h3>
+                  <div className="grc-chips">
+                    {m.items.map((item) => (
+                      <span className="grc-chip" key={item}>
+                        {item}
+                      </span>
                     ))}
-                  </ul>
+                  </div>
                 </div>
               </Reveal>
             ))}
           </div>
           <Reveal delay={150}>
-            <div className="grc-card grc-pipeline-card">
-              <h3>
-                <span aria-hidden="true">⚙️</span> FRC goAML Automated Validation Pipeline
-                Architecture
+            <div className="grc-card">
+              <h3 className="c-azure">
+                <Icon name="clock" className="grc-h3-ico" /> goAML automated validation pipeline
               </h3>
-              <div className="grc-grid-5">
-                {pipeline.map(([title, text], i) => (
-                  <div className="grc-step" key={title}>
-                    <b className={i === pipeline.length - 1 ? "c-emerald" : "c-azure"}>{title}</b>
+              <div className="grc-flow">
+                {flow.map(([title, text], i) => (
+                  <div className="grc-flow-step" key={title}>
+                    <span className="grc-flow-num">0{i + 1}</span>
+                    <b>{title}</b>
                     <span>{text}</span>
                   </div>
                 ))}
@@ -1829,11 +1863,15 @@ function SaccoGrcPage() {
       <section className="grc-section" id="grc-revenue">
         <div className="grc-container">
           <Reveal>
-            <div className="grc-heading blue">
-              <h2>Channel Partner Revenue &amp; SaaS Commercial Framework</h2>
+            <div className="grc-sec">
+              <span className="eyebrow light">03 — The model</span>
+              <h2>
+                Recurring revenue, <em>tiered by SACCO size.</em>
+              </h2>
               <p>
-                Crowe Mak Technology engages Channel Partners (such as Cyberpro Global) to deliver
-                Cygnus GRC software under a tiered revenue-share and markup model.
+                Up to 30% revenue share on licenses and renewals — plus 10–20% on implementation.
+                Crowe Mak Technology delivers Cygnus GRC through Channel Partners such as Cyberpro
+                Global.
               </p>
             </div>
           </Reveal>
@@ -1841,13 +1879,9 @@ function SaccoGrcPage() {
             <Reveal delay={100}>
               <div className="grc-card">
                 <h3 className="c-blue">
-                  <span aria-hidden="true">📈</span> Base License Fees &amp; Partner Commission
-                  Split
+                  <Icon name="trending" className="grc-h3-ico" /> Base license fees &amp; commission
+                  split
                 </h3>
-                <p>
-                  Annual license revenues and recurring annual renewals yield up to 30% revenue
-                  share for Channel Partners, alongside implementation cuts (10-20%).
-                </p>
                 <div className="chart-box">
                   <ChartCanvas config={partnerChart} />
                 </div>
@@ -1856,7 +1890,7 @@ function SaccoGrcPage() {
             <Reveal delay={150}>
               <div className="grc-card">
                 <h3 className="c-azure">
-                  <span aria-hidden="true">🧮</span> Interactive SACCO Deal Revenue Calculator
+                  <Icon name="calc" className="grc-h3-ico" /> Deal revenue calculator
                 </h3>
                 <GrcCalculator />
               </div>
@@ -1868,96 +1902,58 @@ function SaccoGrcPage() {
       <section className="grc-section" id="grc-taifa">
         <div className="grc-container">
           <Reveal>
-            <div className="grc-heading emerald">
-              <h2>Target Use Case Implementation: Taifa SACCO</h2>
+            <div className="grc-sec">
+              <span className="eyebrow light">04 — The proof</span>
+              <h2>
+                Taifa SACCO: 150,000 members, <em>one command view.</em>
+              </h2>
               <p>
-                Taifa SACCO (KSh 5.78B Assets, 150K Members) serves as an ideal deployment target to
-                resolve document fragmentation, biometric verification, and automated GRC
-                surveillance.
+                KSh 5.78B in assets across 18 branches — a flagship deployment target for document
+                automation, watchlist screening and GRC surveillance.
               </p>
             </div>
           </Reveal>
-          <div className="grc-grid-2">
-            <Reveal delay={100}>
-              <div className="grc-card">
-                <h3 className="c-rose">
-                  <span aria-hidden="true">❌</span> Operational &amp; KYC Bottlenecks
-                </h3>
-                <div className="grc-mini">
-                  <div className="grc-mini-head">
-                    <strong>Manual Paper-Based KYC Verification</strong>
-                  </div>
-                  <p>
-                    Physical National IDs, group minutes, and welfare records are checked manually
-                    against legacy databases, leading to slow onboarding times.
-                  </p>
-                </div>
-                <div className="grc-mini">
-                  <div className="grc-mini-head">
-                    <strong>Disjointed Multi-Channel Ingestion</strong>
-                  </div>
-                  <p>
-                    Data captured across 18 branches and mobile FOSA channels lacks central
-                    relational integrity, risking goAML XML validation failure.
-                  </p>
-                </div>
-                <div className="grc-mini">
-                  <div className="grc-mini-head">
-                    <strong>Vulnerability to Insider Overrides</strong>
-                  </div>
-                  <p>
-                    Lack of real-time audit trails allows unauthorized overrides of loan schedules
-                    or suppressed compliance alerts.
-                  </p>
-                </div>
+          <Reveal delay={100}>
+            <div className="grc-card">
+              <div className="grc-vs-head">
+                <span>Today's bottleneck</span>
+                <span aria-hidden="true"></span>
+                <span>With Cygnus</span>
               </div>
-            </Reveal>
-            <Reveal delay={150}>
-              <div className="grc-card">
-                <h3 className="c-emerald">
-                  <span aria-hidden="true">✅</span> The Cygnus Management Dashboard Solution
-                </h3>
-                <div className="grc-mini">
-                  <div className="grc-mini-head">
-                    <strong>OCR/ICR Intelligent Document Ingestion</strong>
+              {taifa.map(([problem, solution]) => (
+                <div className="grc-vs-row" key={problem}>
+                  <div className="grc-vs-problem">
+                    <span className="grc-vs-x">
+                      <Icon name="x" />
+                    </span>
+                    {problem}
                   </div>
-                  <p>
-                    Scanned IDs and minutes in EDMS are automatically converted to digital text and
-                    mapped directly to member CBS profiles.
-                  </p>
-                </div>
-                <div className="grc-mini">
-                  <div className="grc-mini-head">
-                    <strong>Continuous Watchlist &amp; Sanctions Screening</strong>
+                  <span className="grc-vs-arrow" aria-hidden="true">
+                    →
+                  </span>
+                  <div className="grc-vs-solution">
+                    <span className="grc-vs-check">
+                      <Icon name="check" />
+                    </span>
+                    {solution}
                   </div>
-                  <p>
-                    Automated screening of all 150,000+ member profiles against UN, OFAC, and
-                    domestic PEP watchlists in real time.
-                  </p>
                 </div>
-                <div className="grc-mini">
-                  <div className="grc-mini-head">
-                    <strong>Immutable Cryptographic Audit Logging</strong>
-                  </div>
-                  <p>
-                    Every staff interaction, loan adjustment, or AML flag resolution is recorded in
-                    an unalterable GRC audit ledger.
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-          </div>
+              ))}
+            </div>
+          </Reveal>
         </div>
       </section>
 
       <section className="grc-section" id="grc-compare">
         <div className="grc-container">
           <Reveal>
-            <div className="grc-heading amber">
-              <h2>Technological Contrast: Cygnus Continuous GRC vs Static IPRS</h2>
+            <div className="grc-sec">
+              <span className="eyebrow light">05 — The edge</span>
+              <h2>
+                Identity checks are <em>not compliance.</em>
+              </h2>
               <p>
-                Why relying solely on government identity check gateways (IPRS) leaves SACCOs
-                exposed to regulatory breaches, and how Cygnus resolves time consumption.
+                IPRS answers who a person is — once. Cygnus watches what they do — continuously.
               </p>
             </div>
           </Reveal>
@@ -1965,12 +1961,8 @@ function SaccoGrcPage() {
             <Reveal delay={100}>
               <div className="grc-card">
                 <h3 className="c-amber">
-                  <span aria-hidden="true">🕸️</span> Capabilities Matrix Radar Comparison
+                  <Icon name="warn" className="grc-h3-ico" /> Capability matrix: IPRS vs Cygnus
                 </h3>
-                <p>
-                  IPRS confirms citizen existence at a single moment. Cygnus provides continuous
-                  surveillance, transaction monitoring, and automated XML reporting.
-                </p>
                 <div className="chart-box">
                   <ChartCanvas config={radarChart} />
                 </div>
@@ -1979,24 +1971,14 @@ function SaccoGrcPage() {
             <Reveal delay={150}>
               <div className="grc-card">
                 <h3 className="c-azure">
-                  <span aria-hidden="true">⏱️</span> Solving the Time Consumption Bottleneck in FRC
-                  Reporting
+                  <Icon name="clock" className="grc-h3-ico" /> STR prep: 8 hours vs 15 minutes
                 </h3>
-                <p>
-                  Filing a Suspicious Transaction Report (STR) manually using IPRS requires
-                  extracting paper files, copying core banking logs, manually retyping XML nodes,
-                  and fixing formatting errors under a strict 2-day statutory deadline.
-                </p>
                 <div className="chart-box">
                   <ChartCanvas config={timeChart} />
                 </div>
-                <div className="grc-takeaway">
-                  <b>Key Takeaway for SACCO Boards:</b>
-                  <p>
-                    IPRS is an identity lookup tool, not a compliance engine. Cygnus sits on top of
-                    IPRS and CBS data streams to eliminate human error, automate goAML XML
-                    generation, and guarantee compliance with SASRA and FRC directives.
-                  </p>
+                <div className="grc-quote">
+                  Cygnus sits on top of IPRS and CBS data streams — eliminating human error,
+                  automating goAML XML generation and guaranteeing SASRA &amp; FRC compliance.
                 </div>
               </div>
             </Reveal>
@@ -2011,7 +1993,6 @@ function SaccoGrcPage() {
           Kenyan SACCO Strategic GRC Infrastructure Framework • Crowe Mak Technology LLC &amp;
           Channel Partners
         </p>
-        <p>Designed for DT-SACCOs, SASRA Compliance Officers, MLROs &amp; Technical Integrators</p>
       </div>
     </main>
   );
