@@ -1,0 +1,10 @@
+{
+  "description": "Explore CyberPro Global’s cybersecurity, technology, AI, research, and training services for organizations seeking to secure and transform their digital operations.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
