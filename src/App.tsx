@@ -1348,8 +1348,8 @@ function wrapLabel(str: string, maxLen = 16): string | string[] {
   return lines;
 }
 
-const chartTickColor = "#94a3b8";
-const chartGridColor = "#334155";
+const chartTickColor = "#a0b0c0";
+const chartGridColor = "#0d2d52";
 
 const kusscoChart: ChartConfiguration = {
   type: "bar",
@@ -1364,7 +1364,7 @@ const kusscoChart: ChartConfiguration = {
       {
         label: "Write-off Exposure (KSh Millions)",
         data: [353.95, 108.0, 61.4, 13.0],
-        backgroundColor: ["#f43f5e", "#fb7185", "#fda4af", "#fecdd3"],
+        backgroundColor: ["#fe011c", "#ff5f6f", "#ff8f9b", "#ffc0c7"],
         borderRadius: 6,
       },
     ],
@@ -1389,11 +1389,11 @@ const partnerChart: ChartConfiguration = {
   data: {
     labels: ["Small SACCO", "Medium SACCO", "Large Tier-1 SACCO"].map((l) => wrapLabel(l)),
     datasets: [
-      { label: "Cygnus Scan Base ($)", data: [5000, 8000, 12500], backgroundColor: "#0891b2" },
+      { label: "Cygnus Scan Base ($)", data: [5000, 8000, 12500], backgroundColor: "#7dd3fc" },
       {
         label: "Transaction Monitoring Base ($)",
         data: [20000, 30000, 40000],
-        backgroundColor: "#2563eb",
+        backgroundColor: "#7da2ff",
       },
       {
         label: "Partner Rev Share %",
@@ -1406,7 +1406,7 @@ const partnerChart: ChartConfiguration = {
   options: {
     responsive: true,
     maintainAspectRatio: false,
-    plugins: { legend: { labels: { color: "#cbd5e1", font: { size: 11 } } } },
+    plugins: { legend: { labels: { color: "#d7e4f2", font: { size: 11 } } } },
     scales: {
       x: { ticks: { color: chartTickColor, font: { size: 10 } }, grid: { display: false } },
       y: {
@@ -1447,23 +1447,23 @@ const radarChart: ChartConfiguration = {
       {
         label: "Static IPRS Gateway",
         data: [95, 10, 10, 5, 0, 10],
-        borderColor: "#f59e0b",
-        backgroundColor: "rgba(245, 158, 11, 0.2)",
-        pointBackgroundColor: "#f59e0b",
+        borderColor: "#a0b0c0",
+        backgroundColor: "rgba(160, 176, 192, 0.16)",
+        pointBackgroundColor: "#a0b0c0",
       },
       {
         label: "Cygnus Continuous GRC",
         data: [90, 100, 95, 95, 100, 95],
-        borderColor: "#06b6d4",
-        backgroundColor: "rgba(6, 182, 212, 0.2)",
-        pointBackgroundColor: "#06b6d4",
+        borderColor: "#7dd3fc",
+        backgroundColor: "rgba(125, 211, 252, 0.2)",
+        pointBackgroundColor: "#7dd3fc",
       },
     ],
   },
   options: {
     responsive: true,
     maintainAspectRatio: false,
-    plugins: { legend: { labels: { color: "#cbd5e1", font: { size: 11 } } } },
+    plugins: { legend: { labels: { color: "#d7e4f2", font: { size: 11 } } } },
     scales: {
       r: {
         angleLines: { color: chartGridColor },
@@ -1485,7 +1485,7 @@ const timeChart: ChartConfiguration = {
       {
         label: "Filing Preparation Time (Minutes)",
         data: [480, 15],
-        backgroundColor: ["#f43f5e", "#10b981"],
+        backgroundColor: ["#fe011c", "#10b981"],
         borderRadius: 6,
       },
     ],
@@ -1745,7 +1745,7 @@ function SaccoGrcPage() {
           </div>
           <div className="grc-stat">
             <small>KUSSCO fraud loss</small>
-            <b className="c-rose">KSh 13.3B</b>
+            <b className="c-crimson">KSh 13.3B</b>
             <span>Systemic audit failure</span>
           </div>
           <div className="grc-stat">
@@ -1773,7 +1773,7 @@ function SaccoGrcPage() {
           <div className="grc-grid-2">
             <Reveal delay={100}>
               <div className="grc-card">
-                <h3 className="c-rose">
+                <h3 className="c-crimson">
                   <Icon name="trending" className="grc-h3-ico" /> Contagion: affiliate write-off
                   exposure
                 </h3>
@@ -1788,7 +1788,7 @@ function SaccoGrcPage() {
             </Reveal>
             <Reveal delay={150}>
               <div className="grc-card">
-                <h3 className="c-rose">
+                <h3 className="c-crimson">
                   <Icon name="warn" className="grc-h3-ico" /> Anatomy of the failure
                 </h3>
                 <div className="grc-fail">
@@ -1960,7 +1960,7 @@ function SaccoGrcPage() {
           <div className="grc-grid-2">
             <Reveal delay={100}>
               <div className="grc-card">
-                <h3 className="c-amber">
+                <h3 className="c-azure">
                   <Icon name="warn" className="grc-h3-ico" /> Capability matrix: IPRS vs Cygnus
                 </h3>
                 <div className="chart-box">

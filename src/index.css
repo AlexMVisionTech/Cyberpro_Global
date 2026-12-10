@@ -1857,6 +1857,7 @@ footer::before {
 
 .grc-main {
   background: var(--bg-deep);
+  color: #d7e4f2;
 }
 .grc-nav {
   position: sticky;
@@ -2031,7 +2032,7 @@ footer::before {
   align-items: start;
   background: rgba(4, 15, 26, 0.7);
   border: 1px solid var(--line-dark);
-  border-left: 3px solid #f43f5e;
+  border-left: 3px solid var(--crimson);
   border-radius: 10px;
   padding: 15px 16px;
 }
@@ -2039,8 +2040,8 @@ footer::before {
   width: 36px;
   height: 36px;
   border-radius: 8px;
-  background: rgba(244, 63, 94, 0.12);
-  color: #f43f5e;
+  background: rgba(254, 1, 28, 0.12);
+  color: var(--crimson);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2055,7 +2056,7 @@ footer::before {
   font-size: 21px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: #f43f5e;
+  color: var(--crimson);
 }
 .grc-fail-body strong {
   display: block;
@@ -2269,7 +2270,7 @@ footer::before {
   line-height: 1.5;
 }
 .grc-vs-problem {
-  color: #93a3b6;
+  color: #a0b0c0;
 }
 .grc-vs-solution {
   color: #d7e4f2;
@@ -2285,8 +2286,8 @@ footer::before {
   justify-content: center;
 }
 .grc-vs-x {
-  background: rgba(244, 63, 94, 0.12);
-  color: #f43f5e;
+  background: rgba(254, 1, 28, 0.12);
+  color: var(--crimson);
 }
 .grc-vs-check {
   background: rgba(16, 185, 129, 0.12);
@@ -2307,7 +2308,7 @@ footer::before {
   padding: 34px 4vw;
   text-align: center;
   font-size: 11px;
-  color: #6d7f94;
+  color: var(--muted-dark);
   line-height: 1.9;
 }
 .grc-panel-link {
@@ -2319,14 +2320,11 @@ footer::before {
 .c-blue {
   color: #7da2ff;
 }
-.c-rose {
-  color: #f43f5e;
+.c-crimson {
+  color: var(--crimson);
 }
 .c-emerald {
   color: #10b981;
-}
-.c-amber {
-  color: #f59e0b;
 }
 
 @media (max-width: 1050px) {
