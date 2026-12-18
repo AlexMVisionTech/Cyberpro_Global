@@ -3911,16 +3911,12 @@ h2,
   border-radius: 2px;
 }
 
-/* home hero — larger, tighter display type */
+/* home hero — tighter display type.
+   Sizing stays with the height-aware rules in the hero media queries so the
+   headline scales to the viewport (fits laptops) instead of a fixed vw curve. */
 .hero-nova__title {
-  font-size: clamp(2.65rem, 7.4vw, 3.9rem);
   letter-spacing: -0.035em;
   font-weight: 640;
-}
-.hero-nova__sub {
-  max-width: 640px;
-  font-size: clamp(1.02rem, 1.2vw, 1.1rem);
-  margin: 0 0 40px;
 }
 .hero-nova__audience-btn {
   transition:
@@ -4085,4 +4081,52 @@ h2,
 .about-team h3 {
   font-size: 16px;
   font-weight: 700;
+}
+
+/* ============================================================
+   home hero — alignment pass (final layer, wins over earlier rules)
+   1. one character measure for all hero body copy (34em)
+   2. fixed 4px-grid vertical rhythm instead of jumpy vh clamps
+   3. tablet: the globe column aligns to the same gutters as the text
+   ============================================================ */
+@media (min-width: 900px) {
+  /* typographic hierarchy: [title + sub] — break — [pills + desc + actions] */
+  .hero-nova__title {
+    margin-bottom: 20px;
+  }
+  .hero-nova__sub {
+    max-width: 34em;
+    margin-bottom: 32px;
+  }
+  .hero-nova__audiences {
+    margin-bottom: 14px;
+  }
+  .hero-nova__audience-desc {
+    max-width: 34em;
+    min-height: 46px;
+    margin-bottom: 26px;
+  }
+  .hero-nova__actions {
+    gap: 14px;
+  }
+}
+
+@media (max-width: 899px) {
+  /* single-column layout: the visual block shares the text block's gutters */
+  .hero-nova__visual {
+    max-width: none;
+    justify-self: stretch;
+  }
+  .hero__globe-panel {
+    justify-self: stretch;
+    width: 100%;
+    max-width: none;
+  }
+  .hero-nova__audiences {
+    margin-bottom: 12px;
+  }
+  .hero-nova__audience-desc {
+    max-width: 34em;
+    margin-bottom: 24px;
+  }
 }

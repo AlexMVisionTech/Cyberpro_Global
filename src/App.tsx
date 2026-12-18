@@ -1311,7 +1311,7 @@ const HERO_AUDIENCES = [
 ];
 
 function HeroNova() {
-  const [audience, setAudience] = useState("individuals");
+  const [audience, setAudience] = useState("enterprises");
   const globe = useRef<GlobeDragApi | null>(null);
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const linksSvgRef = useRef<SVGSVGElement | null>(null);
