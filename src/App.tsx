@@ -1,47 +1,57 @@
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import Chart from "chart.js/auto";
 import type { ChartConfiguration } from "chart.js";
+import { createGlobe } from "./lib/cobe";
 
 type Menu = { label: string; href: string; desc?: string };
 
 const menus: Record<string, Menu[]> = {
   Solutions: [
     {
-      label: "Cybersecurity Solutions",
+      label: "Cybersecurity",
       href: "/cybersecurity",
-      desc: "Protect critical systems and digital assets.",
+      desc: "Proactive protection, real-time threat detection and incident management.",
     },
     {
-      label: "Enterprise Security",
-      href: "/information-security",
-      desc: "Security management built for complexity.",
+      label: "Network Security",
+      href: "/network-security",
+      desc: "Layered protection for the infrastructure your business runs on.",
     },
     {
       label: "Cloud Security",
-      href: "/cloud-infrastructure",
-      desc: "Secure cloud and modern infrastructure.",
-    },
-    { label: "AI Security", href: "/ai-data", desc: "Adopt intelligent systems with confidence." },
-    {
-      label: "Data Protection",
-      href: "/information-security",
-      desc: "Privacy, governance and data assurance.",
+      href: "/cloud-security",
+      desc: "Control across public, private and hybrid cloud environments.",
     },
     {
-      label: "Digital Resilience",
-      href: "/secure-operations",
-      desc: "Prepare, respond and recover.",
+      label: "Compliance as a Service",
+      href: "/compliance-as-a-service",
+      desc: "Continuous compliance, monitoring and reporting as a managed service.",
+    },
+    {
+      label: "Red Teaming",
+      href: "/red-teaming",
+      desc: "Real-world attack simulation against your defenses.",
+    },
+    {
+      label: "Awareness Training",
+      href: "/cybersecurity-awareness-training",
+      desc: "Build a workforce that recognizes and reports threats.",
     },
   ],
   Services: [
-    { label: "Cybersecurity Consulting", href: "/cybersecurity" },
-    { label: "Governance, Risk & Compliance", href: "/grc" },
-    { label: "Security Architecture", href: "/security-architecture" },
-    { label: "Digital Forensics", href: "/digital-forensics" },
-    { label: "Security Operations", href: "/secure-operations" },
-    { label: "Software Engineering", href: "/software-engineering" },
-    { label: "Cloud & Infrastructure", href: "/cloud-infrastructure" },
-    { label: "AI & Data Solutions", href: "/ai-data" },
+    { label: "Network Security", href: "/network-security" },
+    { label: "Cloud Security", href: "/cloud-security" },
+    { label: "Information Security Management", href: "/information-security-management" },
+    { label: "Compliance as a Service", href: "/compliance-as-a-service" },
+    { label: "Compliance Audit & Consulting", href: "/compliance-audit-consulting" },
+    { label: "Red Teaming", href: "/red-teaming" },
+    { label: "Penetration Testing", href: "/penetration-testing" },
+    { label: "Incident Handling", href: "/incident-handling" },
+    { label: "Cyber Investigation", href: "/cyber-investigation" },
+    { label: "Ransomware Protection", href: "/ransomware-protection" },
+    { label: "Vulnerability Management", href: "/vulnerability-management" },
+    { label: "Anti-Piracy", href: "/anti-piracy" },
+    { label: "Awareness Training", href: "/cybersecurity-awareness-training" },
   ],
   Industries: [
     { label: "Government & Public Sector", href: "/industries#government" },
@@ -91,44 +101,44 @@ const solutions: { n: string; icon: SolutionIcon; title: string; text: string; h
   {
     n: "01",
     icon: "shield",
-    title: "Cybersecurity & Enterprise Security",
-    text: "Protect systems, identities and information with security strategies designed around your mission.",
-    href: "/cybersecurity",
+    title: "Network Security",
+    text: "Layered protection for your network infrastructure — multi-factor authentication, isolation of critical systems, vulnerability scanning and continuous monitoring.",
+    href: "/network-security",
   },
   {
     n: "02",
-    icon: "layers",
-    title: "Technology & Digital Transformation",
-    text: "Modernize operations through secure software, resilient infrastructure and thoughtful technology strategy.",
-    href: "/technology",
+    icon: "cloud",
+    title: "Cloud Security",
+    text: "Take control of public, private and hybrid cloud — detecting and remediating misconfigurations with continuous compliance assessment.",
+    href: "/cloud-security",
   },
   {
     n: "03",
-    icon: "cpu",
-    title: "Artificial Intelligence & Data",
-    text: "Turn data and AI into responsible, secure and measurable business capability.",
-    href: "/ai-data",
+    icon: "layers",
+    title: "Information Security Management",
+    text: "Build and mature an information security management system aligned to your business priorities, risk and recognized good practice.",
+    href: "/information-security-management",
   },
   {
     n: "04",
-    icon: "cloud",
-    title: "Cloud & Infrastructure",
-    text: "Build scalable digital foundations engineered for availability, security and performance.",
-    href: "/cloud-infrastructure",
+    icon: "cpu",
+    title: "Compliance as a Service",
+    text: "Managed compliance — breach incident management, monitoring, reporting and recurring testing to keep you continuously secure.",
+    href: "/compliance-as-a-service",
   },
   {
     n: "05",
     icon: "flask",
-    title: "Research & Innovation",
-    text: "Applied research addressing cybersecurity, AI assurance and emerging technology challenges.",
-    href: "/research",
+    title: "Red Teaming & Penetration Testing",
+    text: "Real-world attack simulation — reconnaissance, exploitation and defense testing with actionable, prioritized reporting.",
+    href: "/red-teaming",
   },
   {
     n: "06",
     icon: "cap",
-    title: "Professional Development",
-    text: "Develop practical expertise through the Cyberpro Global Academy.",
-    href: "/academy",
+    title: "Cybersecurity Awareness Training",
+    text: "Turn your people into your first line of defense with practical, role-based security awareness training.",
+    href: "/cybersecurity-awareness-training",
   },
 ];
 
@@ -176,14 +186,16 @@ const testimonials = [
 ];
 
 const marqueeItems = [
-  "Cybersecurity",
-  "Governance, Risk & Compliance",
-  "Digital Forensics",
+  "Network Security",
   "Cloud Security",
-  "AI Assurance",
-  "Secure Operations",
-  "Software Engineering",
-  "Professional Development",
+  "Red Teaming",
+  "Penetration Testing",
+  "Incident Handling",
+  "Cyber Investigation",
+  "Compliance as a Service",
+  "Ransomware Protection",
+  "Vulnerability Management",
+  "Awareness Training",
 ];
 
 const pageData: Record<string, { eyebrow: string; title: string; intro: string; items: string[] }> =
@@ -201,113 +213,156 @@ const pageData: Record<string, { eyebrow: string; title: string; intro: string; 
       ],
     },
     "/cybersecurity": {
-      eyebrow: "Cybersecurity Solutions",
-      title: "Security engineered around your organization.",
+      eyebrow: "Cybersecurity",
+      title: "Proactive protection. Real-time detection. Effective response.",
       intro:
-        "We help leaders understand risk, strengthen their security posture and build resilience across people, process and technology.",
+        "We safeguard your systems, applications and data from cyber-attacks — with proactive protection, real-time threat detection and effective incident management across people, process and technology.",
+      items: ["System protection", "Threat detection", "Incident management", "Skills & awareness"],
+    },
+    "/network-security": {
+      eyebrow: "Network Security",
+      title: "Protect the infrastructure your business runs on.",
+      intro:
+        "We defend your network against threats — ensuring the confidentiality, integrity and availability of your systems and data with layered controls, continuous monitoring and rapid response.",
       items: [
-        "Security assessments",
-        "Enterprise security",
-        "Data protection & privacy",
-        "Incident preparedness",
+        "Firewall & perimeter hardening",
+        "Multi-factor authentication",
+        "Network vulnerability scanning",
+        "24/7 traffic monitoring",
       ],
     },
-    "/grc": {
-      eyebrow: "Governance, Risk & Compliance",
-      title: "Turn complex obligations into confident decisions.",
+    "/cloud-security": {
+      eyebrow: "Cloud Security",
+      title: "Take control of every cloud environment.",
       intro:
-        "Connect governance, enterprise risk and compliance requirements to a practical security programme that supports your mission.",
+        "Public, private or hybrid — we help you gain control of your cloud estate by detecting and remediating security misconfigurations and vulnerabilities before they become breaches.",
       items: [
-        "Risk assessment",
-        "Policy & governance",
-        "Compliance readiness",
-        "Business continuity",
+        "Misconfiguration detection",
+        "Continuous compliance assessment",
+        "Real-time threat detection",
+        "Custom response plans",
       ],
     },
-    "/information-security": {
+    "/information-security-management": {
       eyebrow: "Information Security Management",
       title: "A stronger operating model for security.",
       intro:
-        "Build and mature an information security programme aligned to business priorities, risk and recognized good practice.",
-      items: ["Security strategy", "ISMS advisory", "Control frameworks", "Security awareness"],
+        "Build and mature an information security management system aligned to business priorities, risk and recognized good practice — from strategy to controls to culture.",
+      items: ["Security strategy", "ISMS advisory", "Control frameworks", "Security governance"],
     },
-    "/security-architecture": {
-      eyebrow: "Security Architecture",
-      title: "Secure by design. Resilient by default.",
+    "/compliance-as-a-service": {
+      eyebrow: "Compliance as a Service",
+      title: "Continuous compliance, without the overhead.",
       intro:
-        "Embed security into systems, networks and transformation programmes before risk becomes operational reality.",
+        "Data breach incident management, monitoring, reporting and recurring testing — a managed service that keeps your organization continuously compliant and secure.",
       items: [
-        "Architecture reviews",
-        "Zero trust principles",
-        "Cloud security design",
-        "Secure integration",
+        "Breach incident management",
+        "Continuous monitoring",
+        "Regulatory reporting",
+        "Recurring security testing",
       ],
     },
-    "/digital-forensics": {
-      eyebrow: "Digital Forensics",
-      title: "Find the facts. Protect what comes next.",
+    "/compliance-audit-consulting": {
+      eyebrow: "Compliance Audit & Consulting",
+      title: "Know exactly where you stand.",
       intro:
-        "Support investigations and incident response with methodical digital evidence handling, analysis and clear executive reporting.",
+        "We identify and address security vulnerabilities, prioritize risk and test your defenses against realistic attack scenarios — mapped to ISO 27001 and NIST.",
       items: [
-        "Digital investigations",
+        "Gap assessments",
+        "Risk prioritization",
+        "ISO 27001 & NIST alignment",
+        "Board-level reporting",
+      ],
+    },
+    "/red-teaming": {
+      eyebrow: "Red Teaming",
+      title: "See your defenses the way an attacker does.",
+      intro:
+        "Our red teams simulate real-world cyberattacks to evaluate your security posture, identify vulnerabilities and strengthen defenses — from reconnaissance to exploitation, defense testing and full reporting.",
+      items: ["Reconnaissance", "Exploitation", "Defense testing", "Actionable reporting"],
+    },
+    "/penetration-testing": {
+      eyebrow: "Penetration Testing",
+      title: "Find weaknesses before attackers do.",
+      intro:
+        "We assess your security posture, identify exploitable vulnerabilities and verify alignment with industry standards such as ISO 27001 and NIST.",
+      items: [
+        "Infrastructure testing",
+        "Application testing",
+        "Standards alignment",
+        "Remediation guidance",
+      ],
+    },
+    "/incident-handling": {
+      eyebrow: "Incident Handling",
+      title: "When it happens, we move.",
+      intro:
+        "Our analysts investigate, isolate infected machines and respond to attacks in progress — with 24/7 coverage and active threat hunting.",
+      items: [
+        "24/7 response",
+        "Containment & isolation",
+        "Active threat hunting",
+        "Recovery support",
+      ],
+    },
+    "/cyber-investigation": {
+      eyebrow: "Cyber Investigation",
+      title: "Get to the truth of every incident.",
+      intro:
+        "We investigate cyber incidents end to end — collecting and preserving digital evidence to establish what happened, who was involved and how to prevent recurrence.",
+      items: [
+        "Digital forensics",
         "Evidence preservation",
-        "Incident analysis",
-        "Forensic readiness",
+        "Root-cause analysis",
+        "Expert reporting",
       ],
     },
-    "/secure-operations": {
-      eyebrow: "Secure Operations",
-      title: "Prepared before the threat arrives.",
+    "/ransomware-protection": {
+      eyebrow: "Ransomware Protection",
+      title: "Resilience against extortion attacks.",
       intro:
-        "Improve detection, response and recovery through security operations designed around your environment and risk profile.",
-      items: ["SOC advisory", "Incident response", "Threat monitoring", "Resilience planning"],
-    },
-    "/technology": {
-      eyebrow: "Technology & Digital Transformation",
-      title: "Modernize with security built in.",
-      intro:
-        "We combine strategy, architecture and engineering to help organizations move from ambition to reliable digital capability.",
+        "We prepare your organization for ransomware — hardening entry points and planning for fast containment and recovery, so an attack never becomes a catastrophe.",
       items: [
-        "Technology strategy",
-        "Systems integration",
-        "Digital transformation",
-        "Infrastructure management",
+        "Entry-point hardening",
+        "Backup & recovery strategy",
+        "Fast containment",
+        "Tabletop exercises",
       ],
     },
-    "/software-engineering": {
-      eyebrow: "Software Engineering",
-      title: "Build dependable digital products.",
+    "/vulnerability-management": {
+      eyebrow: "Vulnerability Management",
+      title: "A continuous answer to emerging risk.",
       intro:
-        "Design and engineer secure applications and platforms that solve real operational challenges and scale with your organization.",
+        "Recurring scans, prioritized remediation and verification — vulnerability management as an ongoing discipline, not a one-off project.",
       items: [
-        "Product engineering",
-        "Secure development",
-        "Application modernization",
-        "Quality engineering",
+        "Recurring vulnerability scans",
+        "Risk-based prioritization",
+        "Remediation tracking",
+        "Re-test verification",
       ],
     },
-    "/cloud-infrastructure": {
-      eyebrow: "Cloud & Infrastructure",
-      title: "A resilient foundation for digital progress.",
+    "/anti-piracy": {
+      eyebrow: "Anti-Piracy",
+      title: "Protect your intellectual property.",
       intro:
-        "Architect, secure and optimize cloud and enterprise infrastructure for performance, continuity and sustainable growth.",
+        "We help organizations and rights-holders combat software piracy and unauthorized use — detection, enforcement support and protective controls.",
       items: [
-        "Cloud architecture",
-        "Infrastructure security",
-        "Migration advisory",
-        "IT operations",
+        "Piracy detection",
+        "Enforcement support",
+        "Licensing controls",
+        "Ongoing monitoring",
       ],
     },
-    "/ai-data": {
-      eyebrow: "Artificial Intelligence & Data",
-      title: "Intelligence you can trust.",
+    "/cybersecurity-awareness-training": {
+      eyebrow: "Cybersecurity Awareness Training",
+      title: "Turn your people into your first line of defense.",
       intro:
-        "Use AI, analytics and automation responsibly—with governance, security and business value designed in from the start.",
+        "Practical training that teaches staff to recognize security incidents and manage them appropriately — reducing the human risk behind most breaches.",
       items: [
-        "AI integration",
-        "Data science & analytics",
-        "Intelligent automation",
-        "Responsible AI",
+        "Phishing simulation",
+        "Security awareness programme",
+        "Incident recognition",
+        "Role-based training",
       ],
     },
     "/research": {
@@ -659,6 +714,866 @@ function Orbit() {
   );
 }
 
+/* ---------- hero-nova (ported from cyberproglobal.com) ---------- */
+
+function HeroArrow({ size = 17 }: { size?: number }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 12h14" />
+      <path d="m12 5 7 7-7 7" />
+    </svg>
+  );
+}
+
+function HeroBuilding({ size = 17 }: { size?: number }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M10 12h4" />
+      <path d="M10 8h4" />
+      <path d="M14 21v-3a2 2 0 0 0-4 0v3" />
+      <path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" />
+      <path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" />
+    </svg>
+  );
+}
+
+function HeroServer({ size = 20 }: { size?: number }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect width="20" height="8" x="2" y="2" rx="2" ry="2" />
+      <rect width="20" height="8" x="2" y="14" rx="2" ry="2" />
+      <line x1="6" x2="6.01" y1="6" y2="6" />
+      <line x1="6" x2="6.01" y1="18" y2="18" />
+    </svg>
+  );
+}
+
+function HeroShield({ size = 20 }: { size?: number }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+      <path d="m9 12 2 2 4-4" />
+    </svg>
+  );
+}
+
+function HeroFlask({ size = 20 }: { size?: number }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2" />
+      <path d="M8.5 2h7" />
+      <path d="M7 16h10" />
+    </svg>
+  );
+}
+
+type RangeEvent =
+  | { type: "drill-detected"; id: string; label: string }
+  | { type: "drill-engaged"; id: string; label: string }
+  | { type: "drill-neutralized"; id: string; label: string; total: number };
+
+type GlobeMarker = {
+  location: [number, number];
+  size: number;
+  color: [number, number, number];
+  id: string;
+};
+type GlobeArc = {
+  from: [number, number];
+  to: [number, number];
+  id: string;
+  color: [number, number, number];
+};
+
+const HQ_LOCATION: [number, number] = [-1.2921, 36.8219];
+
+const GLOBE_CITIES = [
+  { id: "london", label: "London", location: [51.5074, -0.1278] as [number, number] },
+  { id: "frankfurt", label: "Frankfurt", location: [50.1109, 8.6821] as [number, number] },
+  { id: "dubai", label: "Dubai", location: [25.2048, 55.2708] as [number, number] },
+  { id: "mumbai", label: "Mumbai", location: [19.076, 72.8777] as [number, number] },
+  { id: "singapore", label: "Singapore", location: [1.3521, 103.8198] as [number, number] },
+  { id: "tokyo", label: "Tokyo", location: [35.6762, 139.6503] as [number, number] },
+  { id: "sydney", label: "Sydney", location: [-33.8688, 151.2093] as [number, number] },
+  { id: "joburg", label: "Johannesburg", location: [-26.2041, 28.0473] as [number, number] },
+  { id: "saopaulo", label: "São Paulo", location: [-23.5505, -46.6333] as [number, number] },
+  { id: "newyork", label: "New York", location: [40.7128, -74.006] as [number, number] },
+  {
+    id: "sanfrancisco",
+    label: "San Francisco",
+    location: [37.7749, -122.4194] as [number, number],
+  },
+];
+
+const THREAT_ORIGINS = [
+  { id: "northatlantic", label: "N. Atlantic", location: [38.4, -45.2] as [number, number] },
+  { id: "maghreb", label: "Off Maghreb", location: [31.8, -6.4] as [number, number] },
+  { id: "caspian", label: "Caspian Sea", location: [40.9, 51.3] as [number, number] },
+  { id: "bengal", label: "Bay of Bengal", location: [14.4, 87.4] as [number, number] },
+  { id: "sahara", label: "Sahara", location: [22.6, 12.9] as [number, number] },
+  { id: "malacca", label: "Malacca Strait", location: [4.2, 99.6] as [number, number] },
+  { id: "southatlantic", label: "S. Atlantic", location: [-30, -15] as [number, number] },
+  { id: "baltic", label: "Baltic Sea", location: [56, 19] as [number, number] },
+];
+
+const RANGE_COLORS = {
+  marker: [0.45, 0.82, 0.96] as [number, number, number],
+  hubHot: [0.82, 0.98, 1] as [number, number, number],
+  hq: [1, 0.19, 0.36] as [number, number, number],
+  hqAlert: [1, 0.45, 0.52] as [number, number, number],
+  threat: [1, 0.25, 0.32] as [number, number, number],
+  threatFading: [0.66, 0.5, 0.55] as [number, number, number],
+  threatDone: [0.42, 0.5, 0.58] as [number, number, number],
+};
+
+function mixColor(
+  a: [number, number, number],
+  b: [number, number, number],
+  t: number,
+): [number, number, number] {
+  const c = Math.min(Math.max(t, 0), 1);
+  return [a[0] + (b[0] - a[0]) * c, a[1] + (b[1] - a[1]) * c, a[2] + (b[2] - a[2]) * c];
+}
+
+function smooth(t: number) {
+  const c = Math.min(Math.max(t, 0), 1);
+  return c * c * (3 - 2 * c);
+}
+
+function createRangeSim({ reducedMotion = false } = {}) {
+  const heat = new Map<string, number>();
+  let events: RangeEvent[] = [];
+  let nextPing = 1400;
+  let pingIndex = 0;
+  let drill: {
+    id: string;
+    origin: (typeof THREAT_ORIGINS)[number];
+    phase: string;
+    t: number;
+  } | null = null;
+  let nextDrill = 5200;
+  let drillCount = 0;
+  let neutralized = 0;
+  let version = 0;
+  const rand = (min: number, max: number) => min + Math.random() * (max - min);
+
+  function step(dt: number) {
+    if (reducedMotion) return;
+    const d = Math.min(dt, 64) / 1000;
+    if ((nextPing -= dt) <= 0) {
+      const city = GLOBE_CITIES[pingIndex % GLOBE_CITIES.length];
+      pingIndex += 1;
+      heat.set(city.id, Math.max(heat.get(city.id) ?? 0, 1));
+      version += 1;
+      nextPing = rand(1500, 2800);
+    }
+    for (const [id, h] of heat) {
+      const next = h - 0.5 * d;
+      if (next <= 0) {
+        heat.delete(id);
+        version += 1;
+      } else heat.set(id, next);
+    }
+    if (!drill) {
+      if ((nextDrill -= dt) <= 0) {
+        drillCount += 1;
+        drill = {
+          id: `drill-${drillCount}`,
+          origin: THREAT_ORIGINS[Math.floor(Math.random() * THREAT_ORIGINS.length)],
+          phase: "inbound",
+          t: 0,
+        };
+        nextDrill += rand(9500, 16000);
+        version += 1;
+        events.push({ type: "drill-detected", id: drill.id, label: drill.origin.label });
+      }
+    } else {
+      drill.t += dt;
+      const { phase, t } = drill;
+      if (phase === "inbound" && t > 1900) {
+        drill.phase = "engaged";
+        drill.t = 0;
+        version += 1;
+        events.push({ type: "drill-engaged", id: drill.id, label: drill.origin.label });
+      } else if (phase === "engaged" && t > 1600) {
+        drill.phase = "neutralized";
+        drill.t = 0;
+        neutralized += 1;
+        version += 1;
+        events.push({
+          type: "drill-neutralized",
+          id: drill.id,
+          label: drill.origin.label,
+          total: neutralized,
+        });
+      } else if (phase === "neutralized" && t > 1500) {
+        drill = null;
+        version += 1;
+      }
+    }
+  }
+
+  function arcColor(): [number, number, number] | null {
+    if (!drill) return null;
+    if (drill.phase === "inbound") return RANGE_COLORS.threat;
+    if (drill.phase === "engaged")
+      return mixColor(RANGE_COLORS.threat, RANGE_COLORS.threatFading, 0.5);
+    return mixColor(
+      RANGE_COLORS.threatFading,
+      RANGE_COLORS.threatDone,
+      Math.min(drill.t / 1500, 1),
+    );
+  }
+
+  function buildArcs(): GlobeArc[] {
+    const color = arcColor();
+    if (!drill || !color) return [];
+    return [{ from: drill.origin.location, to: HQ_LOCATION, id: drill.id, color }];
+  }
+
+  function buildMarkers(): GlobeMarker[] {
+    const markers: GlobeMarker[] = [
+      {
+        location: HQ_LOCATION,
+        size: 0.062,
+        color: drill ? RANGE_COLORS.hqAlert : RANGE_COLORS.hq,
+        id: "nairobi",
+      },
+    ];
+    for (const city of GLOBE_CITIES) {
+      const h = heat.get(city.id) ?? 0;
+      markers.push({
+        location: city.location,
+        size: 0.03,
+        color:
+          h > 0
+            ? mixColor(RANGE_COLORS.marker, RANGE_COLORS.hubHot, smooth(h))
+            : RANGE_COLORS.marker,
+        id: city.id,
+      });
+    }
+    if (drill && drill.phase !== "neutralized") {
+      markers.push({
+        location: drill.origin.location,
+        size: 0.05,
+        color: RANGE_COLORS.threat,
+        id: `${drill.id}-origin`,
+      });
+    }
+    return markers;
+  }
+
+  function takeEvents() {
+    const out = events;
+    events = [];
+    return out;
+  }
+
+  return {
+    step,
+    buildArcs,
+    buildMarkers,
+    takeEvents,
+    markersVersion: () => version,
+    neutralizedCount: () => neutralized,
+  };
+}
+
+type GlobeDragApi = {
+  grab: (e: { clientX: number }) => void;
+  dragTo: (e: { clientX: number }) => void;
+  release: () => void;
+};
+
+const HUD_TONES = { CALM: "calm", ALERT: "alert", ENGAGE: "engage" } as const;
+
+const GlobeScene = forwardRef<GlobeDragApi>(function GlobeScene(_, ref) {
+  const sceneRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const phi = useRef(-110);
+  const speed = useRef(6);
+  const drag = useRef({ active: false, lastX: 0, lastT: 0, vel: 0 });
+  const visible = useRef(true);
+  const size = useRef({ width: 0, height: 0 });
+  const markersVersion = useRef(-1);
+  const chipTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [hud, setHud] = useState<{ tone: string; text: string }>({
+    tone: HUD_TONES.CALM,
+    text: "ALL SECTORS NOMINAL",
+  });
+  const [alarm, setAlarm] = useState(false);
+  const [count, setCount] = useState(0);
+  const [chip, setChip] = useState<{ id: string; label: string; clearing: boolean } | null>(null);
+  const [reducedMotion] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const [supportsAnchors] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      !!(
+        window.CSS &&
+        (CSS as unknown as { supports?: (a: string, b: string) => boolean }).supports?.(
+          "position-anchor",
+          "--cobe-x",
+        )
+      ),
+  );
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const sim = createRangeSim({ reducedMotion });
+    if (reducedMotion) {
+      speed.current = 0;
+      setHud({ tone: HUD_TONES.CALM, text: "NETWORK STANDBY" });
+    }
+    let globe: { update: (cfg: Record<string, unknown>) => void; destroy: () => void };
+    try {
+      globe = createGlobe(canvas, {
+        devicePixelRatio: 2,
+        width: canvas.clientWidth || 440,
+        height: canvas.clientHeight || 440,
+        phi: (Math.PI / 180) * -110,
+        theta: 0.26,
+        dark: 1,
+        diffuse: 1.2,
+        scale: 0.8,
+        mapSamples: 16000,
+        mapBrightness: 6,
+        baseColor: [0.36, 0.62, 0.88],
+        markerColor: RANGE_COLORS.marker,
+        glowColor: [0.2, 0.38, 0.6],
+        markers: sim.buildMarkers(),
+        arcs: sim.buildArcs(),
+        arcColor: RANGE_COLORS.threat,
+        arcWidth: 1,
+        arcHeight: 0.12,
+        markerElevation: 0.05,
+      });
+    } catch {
+      return;
+    }
+    markersVersion.current = sim.markersVersion();
+
+    const onEvent = (list: RangeEvent[]) => {
+      for (const ev of list) {
+        if (ev.type === "drill-detected") {
+          setAlarm(true);
+          setHud({ tone: HUD_TONES.ALERT, text: `INTRUSION DRILL · ${ev.label} → HQ` });
+          setChip({ id: ev.id, label: ev.label, clearing: false });
+        } else if (ev.type === "drill-engaged") {
+          setHud({ tone: HUD_TONES.ENGAGE, text: `ENGAGED · ${ev.label} — RANGE DEFENDING` });
+        } else if (ev.type === "drill-neutralized") {
+          setAlarm(false);
+          setCount(ev.total);
+          setHud({ tone: HUD_TONES.CALM, text: `NEUTRALIZED · ${ev.label} DRILL CLOSED` });
+          setChip((c) => (c ? { ...c, clearing: true } : null));
+          if (chipTimer.current) clearTimeout(chipTimer.current);
+          chipTimer.current = setTimeout(() => setChip(null), 450);
+        }
+      }
+    };
+
+    let last = performance.now();
+    let lastVisibleCheck = 0;
+    let raf = 0;
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min(now - last, 48);
+      last = now;
+      if (document.hidden) return;
+      if (!visible.current) {
+        if (now - lastVisibleCheck > 2000) {
+          lastVisibleCheck = now;
+          const rect = canvas.getBoundingClientRect();
+          visible.current = rect.bottom > 0 && rect.top < window.innerHeight;
+        }
+        if (!visible.current) return;
+      }
+      if (!drag.current.active) {
+        speed.current += ((reducedMotion ? 0 : 6) - speed.current) * (1 - Math.exp(-dt / 1100));
+        phi.current = (phi.current + speed.current * (dt / 1000)) % 360;
+      }
+      sim.step(dt);
+      const events = sim.takeEvents();
+      if (events.length) onEvent(events);
+      const update: Record<string, unknown> = {
+        phi: phi.current * (Math.PI / 180),
+        arcs: sim.buildArcs(),
+      };
+      const { clientWidth, clientHeight } = canvas;
+      if (
+        clientWidth &&
+        clientHeight &&
+        (clientWidth !== size.current.width || clientHeight !== size.current.height)
+      ) {
+        update.width = clientWidth;
+        update.height = clientHeight;
+        size.current = { width: clientWidth, height: clientHeight };
+      }
+      if (sim.markersVersion() !== markersVersion.current) {
+        update.markers = sim.buildMarkers();
+        markersVersion.current = sim.markersVersion();
+      }
+      globe.update(update);
+    };
+    raf = requestAnimationFrame(frame);
+    const io = new IntersectionObserver(([entry]) => {
+      visible.current = entry.isIntersecting;
+    });
+    if (sceneRef.current) io.observe(sceneRef.current);
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      if (chipTimer.current) clearTimeout(chipTimer.current);
+      globe.destroy();
+    };
+  }, [reducedMotion]);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      grab: (e) => {
+        drag.current = { active: true, lastX: e.clientX, lastT: performance.now(), vel: 0 };
+      },
+      dragTo: (e) => {
+        const d = drag.current;
+        if (!d.active) return;
+        const now = performance.now();
+        const dx = (e.clientX - d.lastX) * 0.35;
+        phi.current = (phi.current + dx) % 360;
+        const vel = (dx / Math.max(now - d.lastT, 1)) * 1000;
+        d.vel = d.vel * 0.75 + vel * 0.25;
+        d.lastX = e.clientX;
+        d.lastT = now;
+      },
+      release: () => {
+        const d = drag.current;
+        if (d.active) {
+          d.active = false;
+          speed.current = reducedMotion ? 0 : Math.max(-320, Math.min(320, d.vel));
+        }
+      },
+    }),
+    [reducedMotion],
+  );
+
+  return (
+    <div ref={sceneRef} className={`hero__globe-scene cobe-scene${alarm ? " is-alarm" : ""}`}>
+      <div className="cobe-glass" aria-hidden="true" />
+      <canvas
+        className="cobe-globe"
+        ref={canvasRef}
+        aria-label="Cyberpro Global live network globe"
+      />
+      {supportsAnchors && (
+        <>
+          {GLOBE_CITIES.map((city) => (
+            <span
+              key={city.id}
+              className="cobe-beacon"
+              aria-hidden="true"
+              style={
+                {
+                  "--beacon-anchor": `--cobe-${city.id}`,
+                  "--beacon-visibility": `var(--cobe-visible-${city.id}, 0)`,
+                } as React.CSSProperties
+              }
+            >
+              {city.label}
+            </span>
+          ))}
+          <span
+            className="cobe-beacon cobe-beacon--hq"
+            aria-hidden="true"
+            style={
+              {
+                "--beacon-anchor": "--cobe-nairobi",
+                "--beacon-visibility": "var(--cobe-visible-nairobi, 0)",
+              } as React.CSSProperties
+            }
+          >
+            Nairobi · HQ
+          </span>
+        </>
+      )}
+      {supportsAnchors && chip && (
+        <div
+          className={`cobe-chip${chip.clearing ? " is-clearing" : ""}`}
+          aria-hidden="true"
+          style={
+            {
+              "--chip-anchor": `--cobe-arc-${chip.id}`,
+              "--chip-visibility": chip.clearing ? "0" : `var(--cobe-visible-arc-${chip.id}, 0)`,
+            } as React.CSSProperties
+          }
+        >
+          <b>DRILL</b>
+          {chip.label}
+        </div>
+      )}
+      <div className="cobe-hud" aria-hidden="true">
+        <span className="cobe-hud__feed">
+          <i className="cobe-hud__dot" />
+          GLOBAL OPS · LIVE
+        </span>
+        <span className={`cobe-hud__event is-${hud.tone}`}>{hud.text}</span>
+        <span className="cobe-hud__count">
+          NEUTRALIZED <b>{String(count).padStart(3, "0")}</b>
+        </span>
+      </div>
+      <div className="hero__globe-network-brand cobe-brand">
+        <img src="/assets/logo-blue.png" alt="Cyberpro Global" />
+      </div>
+    </div>
+  );
+});
+
+const HERO_AUDIENCES = [
+  {
+    key: "enterprises",
+    label: "Enterprises",
+    desc: "Cybersecurity, cloud and AI capabilities that protect digital assets and power confident growth.",
+    cta: "Explore Solutions",
+    to: "/cybersecurity",
+  },
+  {
+    key: "government",
+    label: "Government",
+    desc: "Security and resilience for public services and critical national infrastructure — from strategy to operations.",
+    cta: "Government Solutions",
+    to: "/industries",
+  },
+  {
+    key: "saccos",
+    label: "SACCOs",
+    desc: "GRC strategy and compliance built for Kenyan SACCOs — from obligation to confident action.",
+    cta: "SACCO Solutions",
+    to: "/sacco-grc",
+  },
+];
+
+function HeroNova() {
+  const [audience, setAudience] = useState("individuals");
+  const globe = useRef<GlobeDragApi | null>(null);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const linksSvgRef = useRef<SVGSVGElement | null>(null);
+  const noteRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const active = HERO_AUDIENCES.find((a) => a.key === audience) ?? HERO_AUDIENCES[0];
+
+  useEffect(() => {
+    const svg = linksSvgRef.current;
+    const wrap = wrapRef.current;
+    if (!svg || !wrap) return;
+    const lines = Array.from(svg.querySelectorAll("line"));
+    const gradients = Array.from(svg.querySelectorAll("linearGradient"));
+    const update = () => {
+      const box = svg.parentElement!.getBoundingClientRect();
+      svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+      svg.setAttribute("width", String(box.width));
+      svg.setAttribute("height", String(box.height));
+      const wrapRect = wrap.getBoundingClientRect();
+      const cx = wrapRect.left - box.left + wrapRect.width / 2;
+      const cy = wrapRect.top - box.top + wrapRect.height / 2;
+      noteRefs.current.forEach((note, i) => {
+        const line = lines[i];
+        const grad = gradients[i];
+        if (!note || !line) return;
+        const r = note.getBoundingClientRect();
+        const x = (i === 0 ? r.right - box.left : r.left - box.left) as number;
+        const y = r.top - box.top + r.height / 2;
+        const dx = cx - x;
+        const dy = cy - y;
+        const len = Math.hypot(dx, dy) || 1;
+        const brand = wrap.querySelector(".cobe-brand");
+        const inset = brand ? brand.getBoundingClientRect().width / 2 + 2 : 24;
+        const x2 = cx - (dx / len) * inset;
+        const y2 = cy - (dy / len) * inset;
+        line.setAttribute("x1", x.toFixed(1));
+        line.setAttribute("y1", y.toFixed(1));
+        line.setAttribute("x2", x2.toFixed(1));
+        line.setAttribute("y2", y2.toFixed(1));
+        if (grad) {
+          grad.setAttribute("x1", x.toFixed(1));
+          grad.setAttribute("y1", y.toFixed(1));
+          grad.setAttribute("x2", x2.toFixed(1));
+          grad.setAttribute("y2", y2.toFixed(1));
+        }
+      });
+    };
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+
+  return (
+    <section className="hero-nova" aria-label="Cyberpro Global introduction">
+      <div className="hero-nova__atmos" aria-hidden="true">
+        <span className="hero-nova__grain" />
+      </div>
+      <div className="container hero-nova__layout">
+        <div className="hero-nova__content">
+          <h1 className="hero-nova__title">
+            Shaping the Future of{" "}
+            <span className="hero-nova__title-accent">Intelligent Technology and Security</span>
+          </h1>
+          <p className="hero-nova__sub">
+            Integrated cybersecurity, technology and AI solutions that help organizations protect
+            digital assets, innovate with confidence and build lasting resilience.
+          </p>
+          <div className="hero-nova__audiences" aria-label="Choose your path">
+            {HERO_AUDIENCES.map((a) => (
+              <button
+                key={a.key}
+                type="button"
+                className={`hero-nova__audience-btn${audience === a.key ? " hero-nova__audience-btn--active" : ""}`}
+                onClick={() => setAudience(a.key)}
+                aria-pressed={audience === a.key}
+              >
+                {a.label}
+              </button>
+            ))}
+          </div>
+          <p key={active.key} className="hero-nova__audience-desc">
+            {active.desc}
+          </p>
+          <div className="hero-nova__actions">
+            <Link href={active.to} className="btn btn-primary btn-lg">
+              {active.cta} <HeroArrow />
+            </Link>
+            <Link href="/contact" className="btn hero-nova__btn-ghost btn-lg">
+              <HeroBuilding /> Talk to our team
+            </Link>
+          </div>
+        </div>
+        <div className="hero-nova__visual">
+          <div className="hero__globe-panel">
+            <div
+              ref={wrapRef}
+              className="hero__globe-wrap"
+              onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId);
+                globe.current?.grab(e);
+              }}
+              onPointerMove={(e) => globe.current?.dragTo(e)}
+              onPointerUp={() => globe.current?.release()}
+              onPointerCancel={() => globe.current?.release()}
+            >
+              <GlobeScene ref={globe} />
+            </div>
+            <span className="hero__globe-values-rule" aria-hidden="true" />
+            <div className="hero__globe-values" aria-label="Technology, Security, Resilience">
+              <span className="hero__globe-values-word hero__globe-values-word--tech">
+                Technology
+              </span>
+              <i aria-hidden="true" />
+              <span className="hero__globe-values-word hero__globe-values-word--sec">Security</span>
+              <i aria-hidden="true" />
+              <span className="hero__globe-values-word hero__globe-values-word--res">
+                Resilience
+              </span>
+            </div>
+            <div className="hero__globe-notes" aria-label="Cyberpro Global at a glance">
+              <svg className="hero__globe-notes-links" aria-hidden="true" ref={linksSvgRef}>
+                <defs>
+                  {[0, 1, 2].map((i) => (
+                    <linearGradient
+                      key={i}
+                      id={`fig-link-${i}`}
+                      gradientUnits="userSpaceOnUse"
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="0"
+                    >
+                      <stop offset="0" stopColor="rgba(148, 190, 233, 0.6)" />
+                      <stop offset="1" stopColor="rgba(148, 190, 233, 0.14)" />
+                    </linearGradient>
+                  ))}
+                </defs>
+                {[0, 1, 2].map((i) => (
+                  <line
+                    key={i}
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="0"
+                    stroke={`url(#fig-link-${i})`}
+                    strokeWidth="1"
+                    strokeLinecap="round"
+                  />
+                ))}
+              </svg>
+              <div
+                className="hero__globe-note hero__globe-note--outcomes"
+                ref={(el) => {
+                  noteRefs.current[0] = el;
+                }}
+              >
+                <p className="hero__globe-note-figure">
+                  <b>45</b>
+                  <span>+</span>
+                </p>
+                <p className="hero__globe-note-copy">
+                  <strong>Partner organizations</strong>
+                  <small>Governments, universities &amp; enterprises</small>
+                </p>
+              </div>
+              <div
+                className="hero__globe-note hero__globe-note--partners"
+                ref={(el) => {
+                  noteRefs.current[1] = el;
+                }}
+              >
+                <p className="hero__globe-note-figure">
+                  <b>24</b>
+                  <span>/7</span>
+                </p>
+                <p className="hero__globe-note-copy">
+                  <strong>Security operations</strong>
+                  <small>Detection &amp; response that never closes</small>
+                </p>
+              </div>
+              <div
+                className="hero__globe-note hero__globe-note--labs"
+                ref={(el) => {
+                  noteRefs.current[2] = el;
+                }}
+              >
+                <p className="hero__globe-note-figure">
+                  <b>12</b>
+                </p>
+                <p className="hero__globe-note-copy">
+                  <strong>Global locations</strong>
+                  <small>Nairobi HQ · delivering worldwide</small>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="container">
+        <div className="hero-nova__featured" aria-label="Featured capabilities">
+          <Link
+            href="/compliance-as-a-service"
+            className="hero-nova__fcard hero-nova__fcard--event"
+          >
+            <span className="hero-nova__fcard-sweep" aria-hidden="true" />
+            <span className="hero-nova__fcard-thumb hero-nova__fcard-thumb--icon">
+              <HeroShield />
+            </span>
+            <span className="hero-nova__fcard-copy">
+              <span className="hero-nova__fcard-status">
+                <i aria-hidden="true" />
+                SERVICE · MANAGED
+              </span>
+              <strong>Compliance as a Service</strong>
+              <span>Monitoring, reporting &amp; recurring testing</span>
+            </span>
+            <span className="hero-nova__fcard-cta">
+              <HeroArrow size={15} />
+            </span>
+          </Link>
+          <Link href="/incident-handling" className="hero-nova__fcard hero-nova__fcard--course">
+            <span className="hero-nova__fcard-sweep" aria-hidden="true" />
+            <span className="hero-nova__fcard-thumb hero-nova__fcard-thumb--icon">
+              <HeroServer />
+            </span>
+            <span className="hero-nova__fcard-copy">
+              <span className="hero-nova__fcard-status">
+                <i aria-hidden="true" />
+                IR · ALWAYS ON
+              </span>
+              <strong>Incident Handling</strong>
+              <span>
+                Detect, respond and recover
+                <i className="hero-nova__fcursor" aria-hidden="true" />
+              </span>
+            </span>
+            <span className="hero-nova__fcard-cta">
+              <HeroArrow size={15} />
+            </span>
+          </Link>
+          <Link href="/research" className="hero-nova__fcard hero-nova__fcard--lab">
+            <span className="hero-nova__fcard-sweep" aria-hidden="true" />
+            <span className="hero-nova__fcard-thumb hero-nova__fcard-thumb--icon">
+              <HeroFlask />
+            </span>
+            <span className="hero-nova__fcard-copy">
+              <span className="hero-nova__fcard-status">
+                <i aria-hidden="true" />
+                RESEARCH · ONGOING
+              </span>
+              <strong>Research &amp; Innovation</strong>
+              <span>Applied cyber defense &amp; AI safety</span>
+            </span>
+            <span className="hero-nova__fcard-cta">
+              <HeroArrow size={15} />
+            </span>
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ---------- header / footer ---------- */
 
 function Header() {
@@ -672,7 +1587,7 @@ function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   return (
-    <div className={`header-wrap${scrolled ? " scrolled" : ""}`}>
+    <div className={`header-wrap${scrolled ? " scrolled" : " over-hero"}`}>
       <div className="brand-strip" aria-hidden="true"></div>
       <header className="header">
         <Link href="/" className="brand" onClick={() => setMobile(false)}>
@@ -769,9 +1684,10 @@ function Footer() {
         <div>
           <h4>Solutions</h4>
           <Link href="/cybersecurity">Cybersecurity</Link>
-          <Link href="/technology">Digital transformation</Link>
-          <Link href="/ai-data">AI & data</Link>
-          <Link href="/cloud-infrastructure">Cloud & infrastructure</Link>
+          <Link href="/network-security">Network security</Link>
+          <Link href="/cloud-security">Cloud security</Link>
+          <Link href="/compliance-as-a-service">Compliance as a Service</Link>
+          <Link href="/red-teaming">Red teaming</Link>
         </div>
         <div>
           <h4>Company</h4>
@@ -849,35 +1765,7 @@ function Home() {
   ];
   return (
     <main>
-      <section className="hero">
-        <img src="/assets/cyberpro-hero.png" alt="" className="hero-image" />
-        <div className="hero-grid" aria-hidden="true"></div>
-        <div className="hero-content">
-          <span className="eyebrow light">Technology · Security · Resilience</span>
-          <h1>
-            Securing the future.
-            <br />
-            <em>Empowering transformation.</em>
-          </h1>
-          <p>
-            Integrated cybersecurity, technology and AI solutions that help organizations protect
-            digital assets, innovate with confidence and build lasting resilience.
-          </p>
-          <div className="actions">
-            <Link href="#solutions" className="button primary">
-              Explore our solutions <Arrow />
-            </Link>
-            <Link href="/contact" className="text-link light">
-              Talk to our experts <Arrow />
-            </Link>
-          </div>
-        </div>
-        <div className="hero-index">
-          <span>Global expertise</span>
-          <span>African perspective</span>
-          <span>Security by design</span>
-        </div>
-      </section>
+      <HeroNova />
 
       <Marquee />
 
@@ -1348,8 +2236,8 @@ function wrapLabel(str: string, maxLen = 16): string | string[] {
   return lines;
 }
 
-const chartTickColor = "#a0b0c0";
-const chartGridColor = "#0d2d52";
+const chartTickColor = "#ffffff";
+const chartGridColor = "rgba(255, 255, 255, 0.08)";
 
 const kusscoChart: ChartConfiguration = {
   type: "bar",
@@ -1406,7 +2294,7 @@ const partnerChart: ChartConfiguration = {
   options: {
     responsive: true,
     maintainAspectRatio: false,
-    plugins: { legend: { labels: { color: "#d7e4f2", font: { size: 11 } } } },
+    plugins: { legend: { labels: { color: "#ffffff", font: { size: 11 } } } },
     scales: {
       x: { ticks: { color: chartTickColor, font: { size: 10 } }, grid: { display: false } },
       y: {
@@ -1424,9 +2312,9 @@ const partnerChart: ChartConfiguration = {
         position: "right",
         min: 0,
         max: 40,
-        ticks: { color: "#10b981", font: { size: 10 } },
+        ticks: { color: "#ffffff", font: { size: 10 } },
         grid: { display: false },
-        title: { display: true, text: "Rev Share %", color: "#10b981", font: { size: 10 } },
+        title: { display: true, text: "Rev Share %", color: "#ffffff", font: { size: 10 } },
       },
     },
   },
@@ -1463,7 +2351,7 @@ const radarChart: ChartConfiguration = {
   options: {
     responsive: true,
     maintainAspectRatio: false,
-    plugins: { legend: { labels: { color: "#d7e4f2", font: { size: 11 } } } },
+    plugins: { legend: { labels: { color: "#ffffff", font: { size: 11 } } } },
     scales: {
       r: {
         angleLines: { color: chartGridColor },
@@ -1998,6 +2886,341 @@ function SaccoGrcPage() {
   );
 }
 
+/* ---------- about page (content from cyberproglobal.com/about) ---------- */
+
+type TeamMember = { name: string; role: string; creds?: string };
+
+function AboutPage() {
+  const commitments = [
+    {
+      title: "Hands-on Labs First",
+      text: "95% of our syllabus maps to sandbox terminals and topology builds.",
+    },
+    {
+      title: "Accreditation Mapping",
+      text: "Curriculums prepare students for Cisco, EC-Council, and AWS certifications.",
+    },
+    {
+      title: "Mentorship Guarantee",
+      text: "Weekly calls with active tech leads from major enterprises.",
+    },
+  ];
+  const chapters = [
+    {
+      title: "The Mission",
+      text: "Bridging the gap between exponential technology and practical education.",
+    },
+    {
+      title: "The Academy",
+      text: "Certification-aligned programs across security, cloud, AI, and governance.",
+    },
+    {
+      title: "The Labs",
+      text: "Live-fire sandbox environments where practice beats theory.",
+    },
+    {
+      title: "The Community",
+      text: "Learners, partners, and researchers building Africa’s digital resilience together.",
+    },
+  ];
+  const pillars = [
+    {
+      title: "Security Advisory & Operations",
+      text: "Governance, risk and compliance advisory, security assessments and round-the-clock operations for enterprises, government agencies and regulated institutions — including SACCOs supervised under SASRA directives.",
+    },
+    {
+      title: "Technology & Engineering",
+      text: "Software engineering, cloud infrastructure and AI & data platforms designed, built and operated with security as a first requirement — not an afterthought.",
+    },
+    {
+      title: "Research & Innovation",
+      text: "Applied research across cyber-range simulation, threat intelligence and machine learning — tested in our own labs and folded back into curriculum and client practice.",
+    },
+    {
+      title: "The Academy",
+      text: "Certification-aligned programmes across cybersecurity, cloud, AI and governance, taught hands-on in live-fire sandbox labs by instructors who practise what they teach.",
+    },
+  ];
+  const values = [
+    {
+      num: "01",
+      title: "Technical Integrity",
+      text: "We deliver realistic labs that challenge student capacities rather than simple certificates of attendance.",
+      practice: "95% of the syllabus maps to sandbox terminals and live topologies.",
+    },
+    {
+      num: "02",
+      title: "Inclusive Growth",
+      text: "We dedicate scholarship portions and entry points to bridge gender gaps in cybersecurity and machine learning.",
+      practice: "Scholarship portions and beginner-friendly entry points in every intake.",
+    },
+    {
+      num: "03",
+      title: "Global Outlook",
+      text: "Our training modules mirror curriculum standards expected by major international employers.",
+      practice: "Curriculum mapped to Cisco, EC-Council, and AWS certification paths.",
+    },
+  ];
+  const team: TeamMember[] = [
+    { name: "John Mutunga", role: "CEO & Founder, Cyberpro Global" },
+    { name: "Preston Odera", role: "Executive Chairman" },
+    {
+      name: "Orifah W. Wydler Peter",
+      role: "Director, Cyberpro",
+      creds: "MSC ITM, ITIL, PRINCE2, CEH, CISM, CHFI, CISA",
+    },
+    {
+      name: "Benta Kamau",
+      role: "Director, AI Strategy, Governance & Digital Risk",
+      creds: "LLB, PGDL",
+    },
+    { name: "Martine Osike", role: "Chief Technology Officer" },
+    { name: "Christian Munene", role: "Lead Strategist" },
+    { name: "Matthew Mwakoma", role: "Center Manager, Daystar University" },
+    { name: "Jennifer Mutave", role: "Marketing Lead" },
+    { name: "Sandra Mukami", role: "Communications & Public Relations" },
+    { name: "Emmaculate Chepkoech", role: "UON Branch Manager" },
+    { name: "Emmanuel Kiptum", role: "IT Business Analyst" },
+    { name: "Mwera M. Alex", role: "Cybersecurity & AI Instructor" },
+  ];
+  const initials = (name: string) =>
+    name
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((w) => w[0])
+      .join("");
+  return (
+    <main>
+      <section className="page-hero">
+        <Reveal>
+          <span className="eyebrow light">Our Mission &amp; Leadership</span>
+          <h1>
+            Establishing Africa&rsquo;s premier technology academy with global standards of training
+            excellence.
+          </h1>
+        </Reveal>
+        <Reveal delay={160}>
+          <div className="about-hero-stats">
+            <div>
+              <b>45+</b>
+              <span>Partner organizations</span>
+            </div>
+            <div>
+              <b>1,500+</b>
+              <span>Learners trained</span>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      <section className="page-overview section">
+        <Reveal>
+          <span className="eyebrow">Our purpose</span>
+          <h2>
+            Why Cyberpro Global <em>exists.</em>
+          </h2>
+        </Reveal>
+        <Reveal delay={100}>
+          <p className="lead">
+            Technology is developing at an exponential rate. However, practical education systems
+            remain isolated. Cyberpro Global bridges this divide by providing sandbox-centric,
+            certification-aligned training that produces job-ready specialists.
+          </p>
+        </Reveal>
+        <Reveal delay={160}>
+          <p className="lead">
+            We teach engineers to think analytically, secure enterprise infrastructures, deploy
+            scalable models, and lead regional technology hubs.
+          </p>
+        </Reveal>
+        <Reveal delay={220}>
+          <p className="lead">
+            From our home in Nairobi, we have grown from that practical idea into an integrated
+            cybersecurity, technology, research and professional development organization — working
+            with the enterprises, governments and SACCOs that must defend real systems, real money
+            and real people.
+          </p>
+        </Reveal>
+        <Reveal delay={280}>
+          <p className="lead">
+            The loop is deliberate: every advisory engagement sharpens what we teach, every cohort
+            of graduates strengthens the organizations we serve, and applied research keeps both
+            ahead of the threat.
+          </p>
+        </Reveal>
+      </section>
+
+      <section className="page-overview section">
+        <Reveal>
+          <span className="eyebrow">Mission &amp; vision</span>
+        </Reveal>
+        <Reveal className="about-mv" delay={120}>
+          <div>
+            <small>Our mission</small>
+            <p>
+              To close the gap between exponential technology and practical human capability —
+              producing job-ready specialists, resilient systems and applied research that let
+              African organizations operate with confidence.
+            </p>
+          </div>
+          <div>
+            <small>Our vision</small>
+            <p>
+              An Africa that secures its own digital future — defended by professionals trained to
+              global standards, on infrastructure engineered to last, by teams that never stop
+              learning.
+            </p>
+          </div>
+        </Reveal>
+      </section>
+
+      <section className="section">
+        <Reveal>
+          <span className="eyebrow">What we do</span>
+          <h2>
+            One organization, <em>four connected practices.</em>
+          </h2>
+        </Reveal>
+        <Reveal delay={100}>
+          <p className="lead">
+            Advisory, engineering, research and education — each practice strengthening the other
+            three.
+          </p>
+        </Reveal>
+        <Reveal className="about-pillars" delay={160}>
+          {pillars.map((p, i) => (
+            <div className="about-pillar" key={p.title}>
+              <span>0{i + 1}</span>
+              <div>
+                <h3>{p.title}</h3>
+                <p>{p.text}</p>
+              </div>
+            </div>
+          ))}
+        </Reveal>
+      </section>
+
+      <section className="page-capabilities section">
+        <Reveal>
+          <span className="eyebrow">Our commitments</span>
+        </Reveal>
+        <Reveal className="capabilities-grid" delay={120}>
+          {commitments.map((c, i) => (
+            <article key={c.title}>
+              <span>0{i + 1}</span>
+              <h3>{c.title}</h3>
+              <p>{c.text}</p>
+            </article>
+          ))}
+        </Reveal>
+      </section>
+
+      <section className="dark-section section">
+        <Reveal>
+          <span className="eyebrow light">The Cyberpro story</span>
+          <h2>
+            Four chapters, one <em>mission.</em>
+          </h2>
+        </Reveal>
+        <Reveal delay={100}>
+          <p className="about-story-lead">
+            How a practical idea became Africa&rsquo;s training ground for defenders.
+          </p>
+        </Reveal>
+        <Reveal className="principles" delay={160}>
+          {chapters.map((c, i) => (
+            <article className="principle" key={c.title}>
+              <span className="mono-num">0{i + 1}</span>
+              <h3>{c.title}</h3>
+              <p>{c.text}</p>
+            </article>
+          ))}
+        </Reveal>
+      </section>
+
+      <section className="page-capabilities section">
+        <Reveal>
+          <span className="eyebrow">Core values</span>
+          <h2>
+            What drives our <em>work.</em>
+          </h2>
+        </Reveal>
+        <Reveal delay={100}>
+          <p className="lead">
+            Three commitments that show up in every syllabus, intake, and partnership.
+          </p>
+        </Reveal>
+        <Reveal className="capabilities-grid about-values" delay={160}>
+          {values.map((v) => (
+            <article key={v.title}>
+              <span>{v.num}</span>
+              <h3>{v.title}</h3>
+              <p>{v.text}</p>
+              <div className="about-practice">
+                <small>In practice</small>
+                <span>{v.practice}</span>
+              </div>
+            </article>
+          ))}
+        </Reveal>
+      </section>
+
+      <section className="section">
+        <Reveal>
+          <span className="eyebrow">Academy faculty</span>
+          <h2>
+            Led by industry <em>professionals.</em>
+          </h2>
+        </Reveal>
+        <Reveal delay={100}>
+          <p className="lead">
+            Learn from certified instructors, researchers, and active cloud security directors.
+          </p>
+        </Reveal>
+        <Reveal className="about-team" delay={160}>
+          {team.map((m) => (
+            <article key={m.name}>
+              <span className="about-avatar" aria-hidden="true">
+                {initials(m.name)}
+              </span>
+              <h3>{m.name}</h3>
+              <p>{m.role}</p>
+              {m.creds && <small>{m.creds}</small>}
+            </article>
+          ))}
+        </Reveal>
+      </section>
+
+      <section className="final-cta">
+        <Reveal>
+          <span className="eyebrow light">Join the academy</span>
+        </Reveal>
+        <Reveal delay={80}>
+          <h2>
+            Build a career that <em>matters.</em>
+          </h2>
+        </Reveal>
+        <Reveal delay={160}>
+          <p>
+            Start your journey with Cyberpro Global and train where Africa&rsquo;s defenders are
+            built.
+          </p>
+        </Reveal>
+        <Reveal delay={240}>
+          <div className="actions">
+            <Link href="/contact" className="button primary">
+              Apply now <Arrow />
+            </Link>
+            <Link href="/academy" className="button white">
+              Explore programmes <Arrow />
+            </Link>
+          </div>
+        </Reveal>
+      </section>
+    </main>
+  );
+}
+
 /* ---------- standard interior page ---------- */
 
 function StandardPage({ data, path }: { data: (typeof pageData)[string]; path: string }) {
@@ -2092,9 +3315,11 @@ export default function App() {
     document.title =
       path === "/sacco-grc"
         ? "SACCO GRC Intelligence · Cyberpro Global"
-        : data
-          ? `${data.title} · Cyberpro Global`
-          : base;
+        : path === "/company" || path === "/about"
+          ? "About Us · Cyberpro Global"
+          : data
+            ? `${data.title} · Cyberpro Global`
+            : base;
   }, [data, path]);
   return (
     <>
@@ -2103,6 +3328,8 @@ export default function App() {
         <Home />
       ) : path === "/sacco-grc" ? (
         <SaccoGrcPage />
+      ) : path === "/company" || path === "/about" ? (
+        <AboutPage />
       ) : path === "/contact" ? (
         <Contact />
       ) : data ? (
