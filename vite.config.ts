@@ -1,7 +1,9 @@
 import { defineConfig, type HtmlTagDescriptor, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import basicSsl from "@vitejs/plugin-basic-ssl";
 import tailwindcss from "@tailwindcss/vite";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 import siteConfiguration from "./.figma/make/site.json";
@@ -11,6 +13,17 @@ export default defineConfig(({ mode }) => {
   // .figma/make/deploy-preview passes `--mode development` for cached-preview builds.
   const emitSourcemaps = mode === "development";
 
+  // Machine-local, browser-trusted dev certificates generated with mkcert, e.g.
+  //   mkcert -cert-file dev.pem -key-file dev-key.pem localhost 127.0.0.1 ::1 <lan-ip>
+  // in ~/.local/share/cyberpro-dev-certs/. When they are absent (e.g. on another
+  // machine), fall back to a self-signed certificate so the preview is still HTTPS.
+  const devCertPath = path.join(os.homedir(), ".local/share/cyberpro-dev-certs/dev.pem");
+  const devKeyPath = path.join(os.homedir(), ".local/share/cyberpro-dev-certs/dev-key.pem");
+  const useLocalDevCerts = fs.existsSync(devCertPath) && fs.existsSync(devKeyPath);
+  const httpsOptions = useLocalDevCerts
+    ? { cert: fs.readFileSync(devCertPath), key: fs.readFileSync(devKeyPath) }
+    : undefined;
+
   return {
     base: process.env.FIGMA_PUBLIC_URL ? `${process.env.FIGMA_PUBLIC_URL}/` : "/",
     build: {
@@ -18,6 +31,10 @@ export default defineConfig(({ mode }) => {
       minify: !emitSourcemaps,
     },
     plugins: [
+      // Serve the dev server (Figma preview panel) over HTTPS so browsers no
+      // longer label the preview "Not secure". Uses the trusted mkcert
+      // certificate when available, otherwise a self-signed one.
+      ...(useLocalDevCerts ? [] : [basicSsl()]),
       react(),
       tailwindcss(),
       figmaSiteConfiguration(siteConfiguration),
@@ -39,6 +56,7 @@ export default defineConfig(({ mode }) => {
       host: process.env.FIGMA_DEV_SERVER_HOST || "0.0.0.0",
       port: parseInt(process.env.PORT || "8443"),
       strictPort: true,
+      https: httpsOptions,
       // Tool files are separate from application source and must not trigger preview updates.
       watch: {
         ignored: ["**/.figma/**"],
@@ -47,6 +65,7 @@ export default defineConfig(({ mode }) => {
     preview: {
       host: process.env.FIGMA_DEV_SERVER_HOST || "0.0.0.0",
       port: parseInt(process.env.PORT || "8443"),
+      https: httpsOptions,
     },
   };
 });
