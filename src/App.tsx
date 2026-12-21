@@ -2181,9 +2181,13 @@ function Contact() {
               <Icon name="mail" />
               corporate@cyberproglobal.com
             </a>
-            <a href="tel:+254790030000" className="contact-channel">
+            <a href="tel:+254758500500" className="contact-channel">
               <Icon name="phone" />
-              +254 790 030 000
+              +254 758 500 500
+            </a>
+            <a href="tel:+254759500500" className="contact-channel">
+              <Icon name="phone" />
+              +254 759 500 500
             </a>
           </Reveal>
         </div>
