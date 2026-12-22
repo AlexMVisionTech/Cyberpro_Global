@@ -3,6 +3,9 @@ import Chart from "chart.js/auto";
 import type { ChartConfiguration } from "chart.js";
 import { createGlobe } from "./lib/cobe";
 
+// one type family across the whole site — charts included
+Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+
 type Menu = { label: string; href: string; desc?: string };
 
 const menus: Record<string, Menu[]> = {
@@ -198,231 +201,593 @@ const marqueeItems = [
   "Awareness Training",
 ];
 
-const pageData: Record<string, { eyebrow: string; title: string; intro: string; items: string[] }> =
+const pageData: Record<
+  string,
   {
-    "/company": {
-      eyebrow: "About Cyberpro Global",
-      title: "Technology. Security. Resilience.",
-      intro:
-        "Technology is developing at an exponential rate, yet practical education remains isolated. Cyberpro Global bridges this divide — an integrated cybersecurity, technology, research and professional development organization with African roots and global ambitions.",
-      items: [
-        "Security-first thinking",
-        "Engineering excellence",
-        "Research-led innovation",
-        "Long-term partnership",
-      ],
-    },
-    "/cybersecurity": {
-      eyebrow: "Cybersecurity",
-      title: "Proactive protection. Real-time detection. Effective response.",
-      intro:
-        "We safeguard your systems, applications and data from cyber-attacks — with proactive protection, real-time threat detection and effective incident management across people, process and technology.",
-      items: ["System protection", "Threat detection", "Incident management", "Skills & awareness"],
-    },
-    "/network-security": {
-      eyebrow: "Network Security",
-      title: "Protect the infrastructure your business runs on.",
-      intro:
-        "We defend your network against threats — ensuring the confidentiality, integrity and availability of your systems and data with layered controls, continuous monitoring and rapid response.",
-      items: [
-        "Firewall & perimeter hardening",
-        "Multi-factor authentication",
-        "Network vulnerability scanning",
-        "24/7 traffic monitoring",
-      ],
-    },
-    "/cloud-security": {
-      eyebrow: "Cloud Security",
-      title: "Take control of every cloud environment.",
-      intro:
-        "Public, private or hybrid — we help you gain control of your cloud estate by detecting and remediating security misconfigurations and vulnerabilities before they become breaches.",
-      items: [
-        "Misconfiguration detection",
-        "Continuous compliance assessment",
-        "Real-time threat detection",
-        "Custom response plans",
-      ],
-    },
-    "/information-security-management": {
-      eyebrow: "Information Security Management",
-      title: "A stronger operating model for security.",
-      intro:
-        "Build and mature an information security management system aligned to business priorities, risk and recognized good practice — from strategy to controls to culture.",
-      items: ["Security strategy", "ISMS advisory", "Control frameworks", "Security governance"],
-    },
-    "/compliance-as-a-service": {
-      eyebrow: "Compliance as a Service",
-      title: "Continuous compliance, without the overhead.",
-      intro:
-        "Data breach incident management, monitoring, reporting and recurring testing — a managed service that keeps your organization continuously compliant and secure.",
-      items: [
-        "Breach incident management",
-        "Continuous monitoring",
-        "Regulatory reporting",
-        "Recurring security testing",
-      ],
-    },
-    "/compliance-audit-consulting": {
-      eyebrow: "Compliance Audit & Consulting",
-      title: "Know exactly where you stand.",
-      intro:
-        "We identify and address security vulnerabilities, prioritize risk and test your defenses against realistic attack scenarios — mapped to ISO 27001 and NIST.",
-      items: [
-        "Gap assessments",
-        "Risk prioritization",
-        "ISO 27001 & NIST alignment",
-        "Board-level reporting",
-      ],
-    },
-    "/red-teaming": {
-      eyebrow: "Red Teaming",
-      title: "See your defenses the way an attacker does.",
-      intro:
-        "Our red teams simulate real-world cyberattacks to evaluate your security posture, identify vulnerabilities and strengthen defenses — from reconnaissance to exploitation, defense testing and full reporting.",
-      items: ["Reconnaissance", "Exploitation", "Defense testing", "Actionable reporting"],
-    },
-    "/penetration-testing": {
-      eyebrow: "Penetration Testing",
-      title: "Find weaknesses before attackers do.",
-      intro:
-        "We assess your security posture, identify exploitable vulnerabilities and verify alignment with industry standards such as ISO 27001 and NIST.",
-      items: [
-        "Infrastructure testing",
-        "Application testing",
-        "Standards alignment",
-        "Remediation guidance",
-      ],
-    },
-    "/incident-handling": {
-      eyebrow: "Incident Handling",
-      title: "When it happens, we move.",
-      intro:
-        "Our analysts investigate, isolate infected machines and respond to attacks in progress — with 24/7 coverage and active threat hunting.",
-      items: [
-        "24/7 response",
-        "Containment & isolation",
-        "Active threat hunting",
-        "Recovery support",
-      ],
-    },
-    "/cyber-investigation": {
-      eyebrow: "Cyber Investigation",
-      title: "Get to the truth of every incident.",
-      intro:
-        "We investigate cyber incidents end to end — collecting and preserving digital evidence to establish what happened, who was involved and how to prevent recurrence.",
-      items: [
-        "Digital forensics",
-        "Evidence preservation",
-        "Root-cause analysis",
-        "Expert reporting",
-      ],
-    },
-    "/ransomware-protection": {
-      eyebrow: "Ransomware Protection",
-      title: "Resilience against extortion attacks.",
-      intro:
-        "We prepare your organization for ransomware — hardening entry points and planning for fast containment and recovery, so an attack never becomes a catastrophe.",
-      items: [
-        "Entry-point hardening",
-        "Backup & recovery strategy",
-        "Fast containment",
-        "Tabletop exercises",
-      ],
-    },
-    "/vulnerability-management": {
-      eyebrow: "Vulnerability Management",
-      title: "A continuous answer to emerging risk.",
-      intro:
-        "Recurring scans, prioritized remediation and verification — vulnerability management as an ongoing discipline, not a one-off project.",
-      items: [
-        "Recurring vulnerability scans",
-        "Risk-based prioritization",
-        "Remediation tracking",
-        "Re-test verification",
-      ],
-    },
-    "/anti-piracy": {
-      eyebrow: "Anti-Piracy",
-      title: "Protect your intellectual property.",
-      intro:
-        "We help organizations and rights-holders combat software piracy and unauthorized use — detection, enforcement support and protective controls.",
-      items: [
-        "Piracy detection",
-        "Enforcement support",
-        "Licensing controls",
-        "Ongoing monitoring",
-      ],
-    },
-    "/cybersecurity-awareness-training": {
-      eyebrow: "Cybersecurity Awareness Training",
-      title: "Turn your people into your first line of defense.",
-      intro:
-        "Practical training that teaches staff to recognize security incidents and manage them appropriately — reducing the human risk behind most breaches.",
-      items: [
-        "Phishing simulation",
-        "Security awareness programme",
-        "Incident recognition",
-        "Role-based training",
-      ],
-    },
-    "/research": {
-      eyebrow: "Research & Innovation",
-      title: "Researching tomorrow. Building today.",
-      intro:
-        "Interdisciplinary teams working on problems that matter to Africa and the world — applied research in cybersecurity, AI safety and critical infrastructure protection, published across journals and conferences.",
-      items: [
-        "Applied Cyber Defense",
-        "AI Security & Trust",
-        "Critical Infrastructure Resilience",
-        "Peer-reviewed publications",
-      ],
-    },
-    "/industries": {
-      eyebrow: "Industries",
-      title: "Expertise shaped around your operating reality.",
-      intro:
-        "Different sectors face different risks. We connect sector understanding with cybersecurity, engineering and resilience expertise.",
-      items: ["Government", "Financial services", "Education & healthcare", "Telecommunications"],
-    },
-    "/academy": {
-      eyebrow: "Cyberpro Global Academy",
-      title: "Where defenders are built.",
-      intro:
-        "The Academy trains professionals in live-fire labs, certification-aligned programmes and real-world career support — from first login to first day on the job. New cohorts begin every month across full-time, part-time and self-paced formats.",
-      items: [
-        "Live-fire virtual labs",
-        "Certification-aligned programmes",
-        "Monthly cohort intakes",
-        "Career support & mentorship",
-      ],
-    },
-    "/insights": {
-      eyebrow: "Insights & Publications",
-      title: "Ideas for a more secure digital future.",
-      intro:
-        "Security research, technical guides, student stories, and career advice from across Cyberpro Global.",
-      items: ["Cybersecurity research", "Technical guides", "Student stories", "Career advice"],
-    },
-    "/partnerships": {
-      eyebrow: "Partnerships",
-      title: "Stronger together. Securing digital progress.",
-      intro:
-        "Run student cohorts, embed certification-aligned curriculum, develop faculty, and give your institution reserved access to virtual cyber labs — a structured, four-stage partnership piloted before it scales.",
-      items: [
-        "Student cohorts",
-        "Curriculum integration",
-        "Faculty development",
-        "Reserved lab access",
-      ],
-    },
-    "/careers": {
-      eyebrow: "Careers",
-      title: "Do work that strengthens digital futures.",
-      intro:
-        "Join a community of learners, partners, and researchers building Africa's digital resilience together — community, curiosity, and craft.",
-      items: ["Cybersecurity", "Engineering", "Research", "Professional education"],
-    },
-  };
+    eyebrow: string;
+    title: string;
+    intro: string;
+    approachTitle: string;
+    approach: string;
+    items: { title: string; text: string }[];
+  }
+> = {
+  "/company": {
+    eyebrow: "About Cyberpro Global",
+    title: "Technology. Security. Resilience.",
+    intro:
+      "Technology is developing at an exponential rate, yet practical education remains isolated. Cyberpro Global bridges this divide — an integrated cybersecurity, technology, research and professional development organization with African roots and global ambitions.",
+    approachTitle: "One organization, four *practices.*",
+    approach:
+      "Advisory, engineering, research and education — each practice strengthening the other three, from our home in Nairobi to the organizations we serve worldwide.",
+    items: [
+      {
+        title: "Security-first thinking",
+        text: "Security designed in from the start, not bolted on after.",
+      },
+      {
+        title: "Engineering excellence",
+        text: "Systems built to recognized standards by practitioners who operate them.",
+      },
+      {
+        title: "Research-led innovation",
+        text: "Applied research that keeps practice ahead of the threat.",
+      },
+      {
+        title: "Long-term partnership",
+        text: "Relationships measured in years, measured by capability that lasts.",
+      },
+    ],
+  },
+  "/cybersecurity": {
+    eyebrow: "Cybersecurity",
+    title: "Proactive protection. Real-time detection. Effective response.",
+    intro:
+      "We safeguard your systems, applications and data from cyber-attacks — with proactive protection, real-time threat detection and effective incident management across people, process and technology.",
+    approachTitle: "Protection, detection, *response.*",
+    approach:
+      "Every engagement starts with your business risk, not a generic checklist. We map threats to the systems and data that matter most to you, layer controls across people, process and technology, then validate the result — so protection, detection and response improve measurably, not just on paper.",
+    items: [
+      {
+        title: "System protection",
+        text: "Hardened configurations for endpoints, servers and applications — built around recognized baselines and continuously verified.",
+      },
+      {
+        title: "Threat detection",
+        text: "Monitoring across your estate with clear escalation paths, so real alerts reach the right people while there is still time to act.",
+      },
+      {
+        title: "Incident management",
+        text: "Tested response playbooks that define who does what and when — covering containment, communication and recovery.",
+      },
+      {
+        title: "Skills & awareness",
+        text: "Practical enablement so your teams recognize security events early and escalate them correctly.",
+      },
+    ],
+  },
+  "/network-security": {
+    eyebrow: "Network Security",
+    title: "Protect the infrastructure your business runs on.",
+    intro:
+      "We defend your network against threats — ensuring the confidentiality, integrity and availability of your systems and data with layered controls, continuous monitoring and rapid response.",
+    approachTitle: "The network, *defended.*",
+    approach:
+      "Every service you run depends on the network beneath it, so we defend it in layers — controlling access at the perimeter, segmenting what matters, watching traffic continuously and rehearsing the response before an incident forces it.",
+    items: [
+      {
+        title: "Firewall & perimeter hardening",
+        text: "Rule reviews, cleanup and standards-based configurations that shrink your attack surface without breaking legitimate traffic.",
+      },
+      {
+        title: "Multi-factor authentication",
+        text: "Phased MFA rollouts across remote access, privileged accounts and business applications.",
+      },
+      {
+        title: "Network vulnerability scanning",
+        text: "Scheduled scans that surface weak points in servers, devices and configurations — ranked by the risk they carry.",
+      },
+      {
+        title: "24/7 traffic monitoring",
+        text: "Continuous visibility across your estate, with anomalies triaged by analysts rather than left as unread alerts.",
+      },
+    ],
+  },
+  "/cloud-security": {
+    eyebrow: "Cloud Security",
+    title: "Take control of every cloud environment.",
+    intro:
+      "Public, private or hybrid — we help you gain control of your cloud estate by detecting and remediating security misconfigurations and vulnerabilities before they become breaches.",
+    approachTitle: "The cloud, *under control.*",
+    approach:
+      "Most cloud risk is configuration risk. We work estate-wide — public, private or hybrid — finding the misconfigurations and exposures attackers look for first, then putting the guardrails and monitoring in place that keep them from coming back.",
+    items: [
+      {
+        title: "Misconfiguration detection",
+        text: "Systematic review of storage, identities, networks and workloads against hardening baselines.",
+      },
+      {
+        title: "Continuous compliance assessment",
+        text: "Automated checks that keep your estate aligned to recognized standards as it changes.",
+      },
+      {
+        title: "Real-time threat detection",
+        text: "Visibility across cloud workloads with alerts routed to a defined response path.",
+      },
+      {
+        title: "Custom response plans",
+        text: "Playbooks tuned to your estate, so containment and recovery follow rehearsed steps.",
+      },
+    ],
+  },
+  "/information-security-management": {
+    eyebrow: "Information Security Management",
+    title: "A stronger operating model for security.",
+    intro:
+      "Build and mature an information security management system aligned to business priorities, risk and recognized good practice — from strategy to controls to culture.",
+    approachTitle: "Security as an *operating model.*",
+    approach:
+      "Security that lasts is an operating model, not a binder. We build your ISMS around the business — its risk appetite, its priorities, its people — aligning strategy, controls and governance so security becomes routine, not friction.",
+    items: [
+      {
+        title: "Security strategy",
+        text: "A pragmatic roadmap tied to business objectives, risk and budget — sequenced so early wins fund the long game.",
+      },
+      {
+        title: "ISMS advisory",
+        text: "Design and maturation of an information security management system aligned to recognized good practice.",
+      },
+      {
+        title: "Control frameworks",
+        text: "Control sets selected and implemented proportionate to your actual risk.",
+      },
+      {
+        title: "Security governance",
+        text: "Policies, roles and reporting lines that give leadership visibility and accountability.",
+      },
+    ],
+  },
+  "/compliance-as-a-service": {
+    eyebrow: "Compliance as a Service",
+    title: "Continuous compliance, without the overhead.",
+    intro:
+      "Data breach incident management, monitoring, reporting and recurring testing — a managed service that keeps your organization continuously compliant and secure.",
+    approachTitle: "Compliance, *continuously.*",
+    approach:
+      "Regulatory pressure does not pause, so neither do we. As a managed service we monitor, test and report continuously — turning obligations from a recurring scramble into a steady, evidenced rhythm.",
+    items: [
+      {
+        title: "Breach incident management",
+        text: "Prepared response for data-breach scenarios — detection support, containment and regulator-ready documentation.",
+      },
+      {
+        title: "Continuous monitoring",
+        text: "Ongoing oversight of controls and exposures across your environment.",
+      },
+      {
+        title: "Regulatory reporting",
+        text: "Clear, timely reporting that demonstrates control to regulators and stakeholders.",
+      },
+      {
+        title: "Recurring security testing",
+        text: "Scheduled testing that verifies controls still work as your systems change.",
+      },
+    ],
+  },
+  "/compliance-audit-consulting": {
+    eyebrow: "Compliance Audit & Consulting",
+    title: "Know exactly where you stand.",
+    intro:
+      "We identify and address security vulnerabilities, prioritize risk and test your defenses against realistic attack scenarios — mapped to ISO 27001 and NIST.",
+    approachTitle: "Clarity before *action.*",
+    approach:
+      "You cannot close a gap you have not measured. We assess where you stand against recognized standards, prioritize by real risk, and give leadership a defensible, sequenced plan — not a three-hundred-row spreadsheet.",
+    items: [
+      {
+        title: "Gap assessments",
+        text: "Structured review of controls against ISO 27001, NIST and applicable regulatory expectations.",
+      },
+      {
+        title: "Risk prioritization",
+        text: "Findings ranked by exploitation likelihood and business impact, so effort lands where it counts.",
+      },
+      {
+        title: "ISO 27001 & NIST alignment",
+        text: "Practical mapping and remediation guidance toward recognized frameworks.",
+      },
+      {
+        title: "Board-level reporting",
+        text: "Concise briefings that let leadership make decisions with confidence.",
+      },
+    ],
+  },
+  "/red-teaming": {
+    eyebrow: "Red Teaming",
+    title: "See your defenses the way an attacker does.",
+    intro:
+      "Our red teams simulate real-world cyberattacks to evaluate your security posture, identify vulnerabilities and strengthen defenses — from reconnaissance to exploitation, defense testing and full reporting.",
+    approachTitle: "Think like the *attacker.*",
+    approach:
+      "A red team engagement answers one question: does your defense work against a real adversary? Our operators simulate realistic attacks — from open-source reconnaissance to attempted exploitation — then hand you the story of your defense, not just a vulnerability list.",
+    items: [
+      {
+        title: "Reconnaissance",
+        text: "Open-source and infrastructure enumeration, exactly as an attacker would begin.",
+      },
+      {
+        title: "Exploitation",
+        text: "Controlled attempts to breach defenses using the paths real attackers use.",
+      },
+      {
+        title: "Defense testing",
+        text: "Measurement of what your people and tools actually detect and stop during the exercise.",
+      },
+      {
+        title: "Actionable reporting",
+        text: "A clear narrative of what worked, what failed and what to fix first.",
+      },
+    ],
+  },
+  "/penetration-testing": {
+    eyebrow: "Penetration Testing",
+    title: "Find weaknesses before attackers do.",
+    intro:
+      "We assess your security posture, identify exploitable vulnerabilities and verify alignment with industry standards such as ISO 27001 and NIST.",
+    approachTitle: "Tested like a real *attack.*",
+    approach:
+      "We test the way attackers attack — with defined scope, real techniques and evidence at every step. Each engagement ends with prioritized, reproducible findings your engineers can act on, verified against ISO 27001 and NIST expectations.",
+    items: [
+      {
+        title: "Infrastructure testing",
+        text: "Networks, servers and devices examined for exploitable weaknesses.",
+      },
+      {
+        title: "Application testing",
+        text: "Web and mobile applications reviewed for injection, authentication and logic flaws.",
+      },
+      {
+        title: "Standards alignment",
+        text: "Findings mapped to recognized standards so remediation fits your compliance posture.",
+      },
+      {
+        title: "Remediation guidance",
+        text: "Prioritized, practical fixes — with re-testing to confirm they hold.",
+      },
+    ],
+  },
+  "/incident-handling": {
+    eyebrow: "Incident Handling",
+    title: "When it happens, we move.",
+    intro:
+      "Our analysts investigate, isolate infected machines and respond to attacks in progress — with 24/7 coverage and active threat hunting.",
+    approachTitle: "Prepared to *respond.*",
+    approach:
+      "In an incident, minutes matter. Our analysts respond around the clock — investigating, containing and hunting — with a single focus: limit damage, preserve evidence and restore normal operations fast.",
+    items: [
+      {
+        title: "24/7 response",
+        text: "Analysts on call at any hour, with defined severity levels and escalation paths.",
+      },
+      {
+        title: "Containment & isolation",
+        text: "Rapid isolation of affected machines and accounts to stop lateral movement.",
+      },
+      {
+        title: "Active threat hunting",
+        text: "Proactive searches for signs the attacker left behind — or has not used yet.",
+      },
+      {
+        title: "Recovery support",
+        text: "Guided restoration with lessons captured before the incident closes.",
+      },
+    ],
+  },
+  "/cyber-investigation": {
+    eyebrow: "Cyber Investigation",
+    title: "Get to the truth of every incident.",
+    intro:
+      "We investigate cyber incidents end to end — collecting and preserving digital evidence to establish what happened, who was involved and how to prevent recurrence.",
+    approachTitle: "Facts, not *guesswork.*",
+    approach:
+      "When something happens, you need truth, not speculation. We investigate methodically — preserving evidence first, establishing facts second — so the response, the report and any subsequent action stand on defensible ground.",
+    items: [
+      {
+        title: "Digital forensics",
+        text: "Careful examination of systems, logs and artifacts to establish what occurred.",
+      },
+      {
+        title: "Evidence preservation",
+        text: "Chain-of-custody discipline that keeps findings usable in formal or legal settings.",
+      },
+      {
+        title: "Root-cause analysis",
+        text: "The how and why behind the incident — not just the symptoms.",
+      },
+      {
+        title: "Expert reporting",
+        text: "Clear, structured findings that leadership and authorities can act on.",
+      },
+    ],
+  },
+  "/ransomware-protection": {
+    eyebrow: "Ransomware Protection",
+    title: "Resilience against extortion attacks.",
+    intro:
+      "We prepare your organization for ransomware — hardening entry points and planning for fast containment and recovery, so an attack never becomes a catastrophe.",
+    approachTitle: "Ready for the *worst.*",
+    approach:
+      "Ransomware is a business-integrity problem before it is a technical one. We harden the entry points extortionists rely on and rehearse recovery until it is muscle memory — so an attack becomes an incident, not a catastrophe.",
+    items: [
+      {
+        title: "Entry-point hardening",
+        text: "Closing the access paths — exposed services, weak authentication, unpatched edges — attackers use first.",
+      },
+      {
+        title: "Backup & recovery strategy",
+        text: "Backups that are isolated, tested and actually restorable when it counts.",
+      },
+      {
+        title: "Fast containment",
+        text: "Pre-planned isolation and response steps that limit encryption spread.",
+      },
+      {
+        title: "Tabletop exercises",
+        text: "Rehearsed scenarios that surface gaps before real attackers do.",
+      },
+    ],
+  },
+  "/vulnerability-management": {
+    eyebrow: "Vulnerability Management",
+    title: "A continuous answer to emerging risk.",
+    intro:
+      "Recurring scans, prioritized remediation and verification — vulnerability management as an ongoing discipline, not a one-off project.",
+    approachTitle: "Exposure, *shrinking.*",
+    approach:
+      "New vulnerabilities surface daily; managing them is a discipline, not a project. We run the cycle end to end — scan, prioritize, track, verify — so your exposure shrinks over time instead of resetting each quarter.",
+    items: [
+      {
+        title: "Recurring vulnerability scans",
+        text: "Scheduled, authenticated scans across infrastructure and applications.",
+      },
+      {
+        title: "Risk-based prioritization",
+        text: "Findings ranked by exploitability and business context, not raw severity scores.",
+      },
+      {
+        title: "Remediation tracking",
+        text: "Ownership and deadlines tracked to closure, with clear reporting on progress.",
+      },
+      {
+        title: "Re-test verification",
+        text: "Fixed findings re-tested to confirm the fix actually holds.",
+      },
+    ],
+  },
+  "/anti-piracy": {
+    eyebrow: "Anti-Piracy",
+    title: "Protect your intellectual property.",
+    intro:
+      "We help organizations and rights-holders combat software piracy and unauthorized use — detection, enforcement support and protective controls.",
+    approachTitle: "Your IP, *protected.*",
+    approach:
+      "Piracy drains revenue and puts uncontrolled software inside your ecosystem. We combine detection with practical enforcement and preventive controls — protecting revenue while reducing the risk counterfeit deployments carry.",
+    items: [
+      {
+        title: "Piracy detection",
+        text: "Systematic discovery of unauthorized use and distribution of your software.",
+      },
+      {
+        title: "Enforcement support",
+        text: "Evidence and documentation that supports takedown and legal action.",
+      },
+      {
+        title: "Licensing controls",
+        text: "Hardening of licensing and activation so legitimate use stays verifiable.",
+      },
+      {
+        title: "Ongoing monitoring",
+        text: "Continuous watch so new infringements surface quickly.",
+      },
+    ],
+  },
+  "/cybersecurity-awareness-training": {
+    eyebrow: "Cybersecurity Awareness Training",
+    title: "Turn your people into your first line of defense.",
+    intro:
+      "Practical training that teaches staff to recognize security incidents and manage them appropriately — reducing the human risk behind most breaches.",
+    approachTitle: "People, *trained to defend.*",
+    approach:
+      "Most breaches start with a person, not a firewall. We train the behaviors that change that — measured, repeated and role-relevant — so your staff recognize threats early and escalate them, turning your biggest risk surface into a detection layer.",
+    items: [
+      {
+        title: "Phishing simulation",
+        text: "Realistic campaigns that measure who clicks, who reports and how quickly.",
+      },
+      {
+        title: "Security awareness programme",
+        text: "Structured, ongoing content that keeps security present — not an annual slide deck.",
+      },
+      {
+        title: "Incident recognition",
+        text: "Clear, simple guidance on what to report and how.",
+      },
+      {
+        title: "Role-based training",
+        text: "Deeper content for finance, IT and leadership — the people attackers target hardest.",
+      },
+    ],
+  },
+  "/research": {
+    eyebrow: "Research & Innovation",
+    title: "Researching tomorrow. Building today.",
+    intro:
+      "Interdisciplinary teams working on problems that matter to Africa and the world — applied research in cybersecurity, AI safety and critical infrastructure protection, published across journals and conferences.",
+    approachTitle: "Problems that *matter.*",
+    approach:
+      "Our research agenda is set by the problems our clients and continent actually face — then tested in our own labs before it reaches a classroom or an engagement. Findings are published, peer-reviewed and folded back into practice.",
+    items: [
+      {
+        title: "Applied Cyber Defense",
+        text: "Detection engineering, adversary simulation and defense validation grounded in real conditions.",
+      },
+      {
+        title: "AI Security & Trust",
+        text: "Adversarial robustness, model risk and trustworthiness of deployed machine learning systems.",
+      },
+      {
+        title: "Critical Infrastructure Resilience",
+        text: "Protection approaches for the systems economies depend on.",
+      },
+      {
+        title: "Peer-reviewed publications",
+        text: "Research shared through journals and conferences — open to scrutiny, open to all.",
+      },
+    ],
+  },
+  "/industries": {
+    eyebrow: "Industries",
+    title: "Expertise shaped around your operating reality.",
+    intro:
+      "Different sectors face different risks. We connect sector understanding with cybersecurity, engineering and resilience expertise.",
+    approachTitle: "Context changes *everything.*",
+    approach:
+      "Sector context changes what secure means. We pair practitioners who know your regulator, your systems and your constraints with the engineering and research bench behind them — so advice fits your operating reality.",
+    items: [
+      {
+        title: "Government",
+        text: "Protect public services, sensitive information and critical national infrastructure.",
+      },
+      {
+        title: "Financial services",
+        text: "Strengthen digital trust, manage regulatory risk and build operational resilience.",
+      },
+      {
+        title: "Education",
+        text: "Secure learning environments while enabling accessible digital education.",
+      },
+      {
+        title: "Healthcare",
+        text: "Protect sensitive health data and the systems that support quality care.",
+      },
+      {
+        title: "Telecommunications",
+        text: "Secure connected infrastructure and the services communities depend on.",
+      },
+      {
+        title: "Enterprise & SMEs",
+        text: "Scale securely with practical technology and risk strategies built for growth.",
+      },
+    ],
+  },
+  "/academy": {
+    eyebrow: "Cyberpro Global Academy",
+    title: "Where defenders are built.",
+    intro:
+      "The Academy trains professionals in live-fire labs, certification-aligned programmes and real-world career support — from first login to first day on the job. New cohorts begin every month across full-time, part-time and self-paced formats.",
+    approachTitle: "Practice beats *theory.*",
+    approach:
+      "Defenders are built, not born. The Academy teaches in live-fire labs where practice beats theory — certification-aligned, cohort-based and mentored by practitioners who do the work they teach — from first login to first day on the job.",
+    items: [
+      {
+        title: "Live-fire virtual labs",
+        text: "Sandboxed, real-world topologies where students break and fix real systems.",
+      },
+      {
+        title: "Certification-aligned programmes",
+        text: "Curricula mapped to recognized certification paths across security, cloud, AI and governance.",
+      },
+      {
+        title: "Monthly cohort intakes",
+        text: "Full-time, part-time and self-paced formats starting every month.",
+      },
+      {
+        title: "Career support & mentorship",
+        text: "Weekly mentorship from active practitioners and career support into first roles.",
+      },
+    ],
+  },
+  "/insights": {
+    eyebrow: "Insights & Publications",
+    title: "Ideas for a more secure digital future.",
+    intro:
+      "Security research, technical guides, student stories, and career advice from across Cyberpro Global.",
+    approachTitle: "What we *learn.*",
+    approach:
+      "Insight is how research earns its keep. Here we share what we learn — technical guides from practitioners, research briefs from our labs, and stories from the professionals this work builds.",
+    items: [
+      {
+        title: "Cybersecurity research",
+        text: "Findings and briefs from our applied research groups.",
+      },
+      {
+        title: "Technical guides",
+        text: "Practitioner-written guidance you can put to work.",
+      },
+      {
+        title: "Student stories",
+        text: "How learners moved from first lab to first role.",
+      },
+      {
+        title: "Career advice",
+        text: "Practical paths into and across the security profession.",
+      },
+    ],
+  },
+  "/partnerships": {
+    eyebrow: "Partnerships",
+    title: "Stronger together. Securing digital progress.",
+    intro:
+      "Run student cohorts, embed certification-aligned curriculum, develop faculty, and give your institution reserved access to virtual cyber labs — a structured, four-stage partnership piloted before it scales.",
+    approachTitle: "Capability that *scales.*",
+    approach:
+      "Partnership is how capability scales. With universities, governments and enterprises we run a structured four-stage model — pilot first, then scale — covering cohorts, curriculum, faculty and labs, so institutions build capability that outlasts any single programme.",
+    items: [
+      {
+        title: "Student cohorts",
+        text: "Structured intakes run in partnership with your institution.",
+      },
+      {
+        title: "Curriculum integration",
+        text: "Certification-aligned content embedded into your programmes.",
+      },
+      {
+        title: "Faculty development",
+        text: "Training and support so your staff teach from practice, not slides.",
+      },
+      {
+        title: "Reserved lab access",
+        text: "Priority access to live-fire virtual labs for your learners.",
+      },
+    ],
+  },
+  "/careers": {
+    eyebrow: "Careers",
+    title: "Do work that strengthens digital futures.",
+    intro:
+      "Join a community of learners, partners, and researchers building Africa's digital resilience together — community, curiosity, and craft.",
+    approachTitle: "Craft that *compounds.*",
+    approach:
+      "We hire for curiosity and craft, then invest heavily in both. Working here means teaching what you know, researching what is next and defending what matters — alongside a community that treats learning as the job.",
+    items: [
+      {
+        title: "Cybersecurity",
+        text: "Advisory, testing and detection engineering roles across client work.",
+      },
+      {
+        title: "Engineering",
+        text: "Software, cloud and platform engineering with security as a first requirement.",
+      },
+      {
+        title: "Research",
+        text: "Applied research across cyber defense, AI safety and infrastructure resilience.",
+      },
+      {
+        title: "Professional education",
+        text: "Instructors and mentors shaping Africa's next defenders.",
+      },
+    ],
+  },
+};
 
 /* ---------- primitives ---------- */
 
@@ -2200,6 +2565,11 @@ function Contact() {
               +254 759 500 500
             </a>
           </Reveal>
+          <Reveal delay={200}>
+            <p className="contact-note">
+              For urgent incident support, call us directly — our analysts respond around the clock.
+            </p>
+          </Reveal>
         </div>
         <Reveal delay={120}>
           <form onSubmit={submit}>
@@ -3034,34 +3404,26 @@ function AboutPage() {
             Why Cyberpro Global <em>exists.</em>
           </h2>
         </Reveal>
-        <Reveal delay={100}>
-          <p className="lead">
-            Technology is developing at an exponential rate. However, practical education systems
-            remain isolated. Cyberpro Global bridges this divide by providing sandbox-centric,
-            certification-aligned training that produces job-ready specialists.
-          </p>
-        </Reveal>
-        <Reveal delay={160}>
-          <p className="lead">
-            We teach engineers to think analytically, secure enterprise infrastructures, deploy
-            scalable models, and lead regional technology hubs.
-          </p>
-        </Reveal>
-        <Reveal delay={220}>
-          <p className="lead">
-            From our home in Nairobi, we have grown from that practical idea into an integrated
-            cybersecurity, technology, research and professional development organization — working
-            with the enterprises, governments and SACCOs that must defend real systems, real money
-            and real people.
-          </p>
-        </Reveal>
-        <Reveal delay={280}>
-          <p className="lead">
-            The loop is deliberate: every advisory engagement sharpens what we teach, every cohort
-            of graduates strengthens the organizations we serve, and applied research keeps both
-            ahead of the threat.
-          </p>
-        </Reveal>
+        <div>
+          <Reveal delay={100}>
+            <p className="lead">
+              Technology is developing at an exponential rate, yet practical education remains
+              isolated. Cyberpro Global bridges this divide — sandbox-centric, certification-aligned
+              training that produces job-ready specialists who can think analytically, secure
+              enterprise infrastructure and lead regional technology hubs.
+            </p>
+          </Reveal>
+          <Reveal delay={160}>
+            <p className="lead">
+              From Nairobi, that practical idea has grown into an integrated cybersecurity,
+              technology, research and professional development organization — working with the
+              enterprises, governments and SACCOs that must defend real systems, real money and real
+              people. The loop is deliberate: every engagement sharpens what we teach, every cohort
+              strengthens the organizations we serve, and applied research keeps both ahead of the
+              threat.
+            </p>
+          </Reveal>
+        </div>
       </section>
 
       <section className="page-overview section">
@@ -3207,26 +3569,26 @@ function AboutPage() {
 
       <section className="final-cta">
         <Reveal>
-          <span className="eyebrow light">Join the academy</span>
+          <span className="eyebrow light">Work with us</span>
         </Reveal>
         <Reveal delay={80}>
           <h2>
-            Build a career that <em>matters.</em>
+            Build capability that <em>lasts.</em>
           </h2>
         </Reveal>
         <Reveal delay={160}>
           <p>
-            Start your journey with Cyberpro Global and train where Africa&rsquo;s defenders are
-            built.
+            Advisory, engineering, research or training — start a conversation with the team in
+            Nairobi.
           </p>
         </Reveal>
         <Reveal delay={240}>
           <div className="actions">
             <Link href="/contact" className="button primary">
-              Apply now <Arrow />
+              Talk to our team <Arrow />
             </Link>
             <Link href="/academy" className="button white">
-              Explore programmes <Arrow />
+              Explore the Academy <Arrow />
             </Link>
           </div>
         </Reveal>
@@ -3236,6 +3598,17 @@ function AboutPage() {
 }
 
 /* ---------- standard interior page ---------- */
+
+function withEm(s: string) {
+  const i = s.indexOf("*");
+  if (i === -1) return s;
+  return (
+    <>
+      {s.slice(0, i)}
+      <em>{s.slice(i + 1).replace(/\*/g, "")}</em>
+    </>
+  );
+}
 
 function StandardPage({ data, path }: { data: (typeof pageData)[string]; path: string }) {
   const academy = path === "/academy";
@@ -3265,15 +3638,10 @@ function StandardPage({ data, path }: { data: (typeof pageData)[string]; path: s
       <section className="page-overview section">
         <Reveal>
           <span className="eyebrow">Our approach</span>
-          <h2>
-            From complexity to <em>confident progress.</em>
-          </h2>
+          <h2>{withEm(data.approachTitle)}</h2>
         </Reveal>
         <Reveal delay={100}>
-          <p className="lead">
-            {data.intro} Our work is practical, collaborative and shaped around the outcomes your
-            organization needs.
-          </p>
+          <p className="lead">{data.approach}</p>
         </Reveal>
       </section>
       <section className="page-capabilities section">
@@ -3282,13 +3650,10 @@ function StandardPage({ data, path }: { data: (typeof pageData)[string]; path: s
         </Reveal>
         <Reveal className="capabilities-grid" delay={120}>
           {data.items.map((item, i) => (
-            <article key={item}>
+            <article key={item.title}>
               <span>0{i + 1}</span>
-              <h3>{item}</h3>
-              <p>
-                Focused expertise, clear guidance and implementation support built around your
-                operating environment.
-              </p>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
             </article>
           ))}
         </Reveal>
