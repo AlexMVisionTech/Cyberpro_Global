@@ -687,6 +687,7 @@ function Marquee() {
 function Radar() {
   return (
     <div className="radar" aria-hidden="true">
+      <span className="radar-ticks"></span>
       <span className="radar-ring r1"></span>
       <span className="radar-ring r2"></span>
       <span className="radar-sweep"></span>
@@ -1850,13 +1851,22 @@ function Home() {
               </p>
             </Reveal>
             <Reveal delay={150}>
+              <div className="why-marks" aria-label="What we see">
+                <span>Technology</span>
+                <span>Risk</span>
+                <span>People</span>
+                <span>Possibility</span>
+              </div>
+            </Reveal>
+            <Reveal delay={200}>
               <Link href="/company" className="text-link light">
                 How we work <Arrow />
               </Link>
             </Reveal>
           </div>
-          <Reveal delay={200} className="why-visual">
+          <Reveal delay={250} className="why-visual">
             <Radar />
+            <small>Continuous threat monitoring</small>
           </Reveal>
         </div>
         <Reveal className="principles" delay={100}>
